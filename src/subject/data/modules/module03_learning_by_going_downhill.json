@@ -1,0 +1,1096 @@
+{
+ "id": "module03",
+ "number": 3,
+ "phase": "phase1",
+ "title": "Learning by going downhill",
+ "subtitle": "A loss turns wrong into one number, the gradient says which way is downhill, and gradient descent walks there",
+ "prerequisites": [
+  "module02"
+ ],
+ "equations": [
+  {
+   "id": "eq-model",
+   "lesson": "m03-l1",
+   "name": "A line as a model",
+   "tex": "\\hat y = w\\,x + b",
+   "meaning": "The prediction for input x: slope w and intercept b are the two dials training will set.",
+   "diagram": "line-model"
+  },
+  {
+   "id": "eq-mse",
+   "lesson": "m03-l1",
+   "name": "Mean squared error",
+   "tex": "L = \\frac{1}{n}\\sum_{i=1}^{n} (\\hat y_i - y_i)^2",
+   "meaning": "Average of the squared misses: zero for a perfect fit, and big misses count far more than small ones.",
+   "diagram": "mse"
+  },
+  {
+   "id": "eq-slope",
+   "lesson": "m03-l2",
+   "name": "Derivative as slope",
+   "tex": "\\frac{dL}{dw} \\approx \\frac{\\Delta L}{\\Delta w}",
+   "meaning": "How much the loss changes per small nudge of the weight: the steepness of the loss curve there.",
+   "diagram": "slope"
+  },
+  {
+   "id": "eq-bowl-slope",
+   "lesson": "m03-l2",
+   "name": "Slope of a squared distance",
+   "tex": "\\frac{d}{dw}(w - c)^2 = 2\\,(w - c)",
+   "meaning": "The slope of a bowl is twice your distance from its bottom, negative on the left, positive on the right.",
+   "diagram": "power"
+  },
+  {
+   "id": "eq-gradient",
+   "lesson": "m03-l2",
+   "name": "The gradient",
+   "tex": "\\nabla L = \\left(\\frac{\\partial L}{\\partial w},\\; \\frac{\\partial L}{\\partial b}\\right)",
+   "meaning": "One slope per dial, stacked into an arrow that points uphill; minus it points downhill.",
+   "diagram": "gradient"
+  },
+  {
+   "id": "eq-step",
+   "lesson": "m03-l3",
+   "name": "Gradient descent step",
+   "tex": "w_{\\text{new}} = w - \\eta\\,\\frac{dL}{dw}",
+   "meaning": "Step against the slope, scaled by the learning rate eta; repeat until the slope is about zero.",
+   "diagram": "descent-step",
+   "derivedIn": "m03-l3-d1"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "m03-l1",
+   "title": "Loss: a score for how wrong a model is",
+   "summary": "A model as a line, misses, mean squared error",
+   "minutes": 5,
+   "hook": {
+    "image": "A weather app says 30 percent chance of rain and you get soaked anyway. Was the app wrong, or unlucky? Before any model can learn, someone has to turn wrong into a single number it can push down.",
+    "wonder": "A model makes thousands of predictions, some close and some far off. How do you fold all of those misses into one score? The choice of score quietly decides what the model cares about.",
+    "relational": "The loss is chosen by people, not discovered. Squaring misses tells the model big errors matter a lot more than small ones; a different loss would train a different model from the same data."
+   },
+   "steps": [
+    {
+     "id": "m03-l1-i1",
+     "type": "intuition",
+     "title": "Misses as squares",
+     "doing": "Drag the blue handle to raise or lower the line and the green handle to tilt it. Each pink stick is a miss and each pink square is that miss squared. Make the total pink area as small as you can.",
+     "sim": {
+      "type": "line-fit",
+      "params": {},
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The loss is the average area of the pink squares. A line that splits the difference between points makes many small squares instead of a few big ones, and because area grows with the square of a miss, one big miss costs more than several small ones."
+     },
+     "toy": "Predict house price from size with $\\hat y = w x + b$. If a house is really 5 and the model says 3, the miss is $-2$ and its square is 4.",
+     "what": "A model makes a prediction $\\hat y$ for each input. The loss $L = \\frac{1}{n}\\sum (\\hat y_i - y_i)^2$ squares each miss and averages them. Lower is better; zero is perfect.",
+     "measures": "How wrong the model is across all the examples, as one number it can try to lower.",
+     "why": "Training means lowering the loss. Every AI model, from this line to a chatbot, learns by adjusting its dials to push one loss number down.",
+     "everyday": "Demand forecasting in retail and supply chains is often trained and judged on squared error, because one huge miss (an empty shelf at the holidays) costs more than many small ones.",
+     "equation": "\\hat y = w\\,x + b, \\qquad L = \\frac{1}{n}\\sum_{i=1}^{n}(\\hat y_i - y_i)^2",
+     "equationNote": "Squaring keeps every miss positive, so misses above and below cannot cancel, and it makes big misses count extra.",
+     "names": [
+      {
+       "term": "loss",
+       "plain": "one number for how wrong the model is; training pushes it down"
+      },
+      {
+       "term": "mean squared error",
+       "plain": "the average of the squared misses"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "The line passes exactly through every point. What is the loss?",
+       "answer": "Zero. Every miss is zero, so every square is zero."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Every miss doubles. What happens to the loss?",
+       "answer": "It quadruples. Each square grows by 2 times 2."
+      }
+     ]
+    },
+    {
+     "id": "m03-l1-d1",
+     "type": "drill",
+     "prompt": "The model $\\hat y = 2x$ sees two examples, $(1, 3)$ and $(2, 5)$. What is its mean squared error?",
+     "answer": 1,
+     "shortcut": "Predictions 2 and 4 miss by $-1$ and $-1$. Squares 1 and 1, average 1.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Add a bias of 1, so $\\hat y = 2x + 1$. What is the loss now?",
+      "answer": "0. The predictions become 3 and 5, exactly right."
+     },
+     "plan": {
+      "find": "The average squared miss.",
+      "known": [
+       "Model $\\hat y = 2x$",
+       "Examples $(1, 3)$ and $(2, 5)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-model",
+        "use": true,
+        "why": "Gives the predictions 2 and 4."
+       },
+       {
+        "eq": "eq-mse",
+        "use": true,
+        "why": "Turns the misses into one score."
+       },
+       {
+        "eq": "eq-length",
+        "use": false,
+        "why": "No vector length is involved."
+       }
+      ],
+      "strategy": [
+       "Predict each example.",
+       "Square each miss.",
+       "Average."
+      ],
+      "numbers": [
+       {
+        "ask": "Prediction for $x = 2$: $2 \\times 2$.",
+        "answer": 4,
+        "line": "$\\hat y = 4$, miss $4 - 5 = -1$",
+        "move": "substitute",
+        "hint": "Put 2 into the model.",
+        "setup": "$2 \\times 2$",
+        "why": "Both misses are minus 1, so both squares are 1."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l1-d2",
+     "type": "drill",
+     "prompt": "A model's misses on four examples are 1, -1, 3 and -1. What is its mean squared error?",
+     "answer": 3,
+     "shortcut": "Squares 1, 1, 9, 1 add to 12; divide by 4.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Which miss contributes most, and what share of the loss is it?",
+      "answer": "The 3. Its square, 9, is three quarters of the 12 total: one big miss dominates."
+     },
+     "plan": {
+      "find": "The mean squared error.",
+      "known": [
+       "Misses 1, -1, 3, -1"
+      ],
+      "pick": [
+       {
+        "eq": "eq-mse",
+        "use": true,
+        "why": "Square, add, divide by the count."
+       },
+       {
+        "eq": "eq-model",
+        "use": false,
+        "why": "The misses are already given."
+       },
+       {
+        "eq": "eq-dot",
+        "use": false,
+        "why": "Nothing is being compared between two vectors."
+       }
+      ],
+      "strategy": [
+       "Square each miss.",
+       "Add and divide by 4."
+      ],
+      "numbers": [
+       {
+        "ask": "Sum of the squares: 1 + 1 + 9 + 1.",
+        "answer": 12,
+        "line": "$1 + 1 + 9 + 1 = 12$",
+        "move": "exponents",
+        "hint": "Minus 1 squared is 1.",
+        "setup": "$1 + 1 + 9 + 1$",
+        "why": "Then divide by the 4 examples."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l1-p1",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "These four points lie on a straight line. Drag the handles until the loss is 0.",
+     "hint": "Each point is one higher than the one before, so the slope is 1.",
+     "sim": {
+      "type": "line-fit",
+      "params": {
+       "points": [
+        [
+         1,
+         2
+        ],
+        [
+         2,
+         3
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         4,
+         5
+        ]
+       ],
+       "w": 0,
+       "b": 3
+      }
+     },
+     "goal": {
+      "key": "mse",
+      "target": 0,
+      "tol": 0.001,
+      "answerText": "$w = 1$, $b = 1$"
+     },
+     "explanation": "The points satisfy $y = x + 1$, so slope 1 and intercept 1 give zero misses. Real data is never this tidy; the best line leaves some loss.",
+     "equations": [
+      "eq-model",
+      "eq-mse"
+     ]
+    },
+    {
+     "id": "m03-l1-d3",
+     "type": "drill",
+     "prompt": "Why does mean squared error square the misses instead of just adding them?",
+     "choices": [
+      "So misses above and below cannot cancel, and big misses count more",
+      "To make the arithmetic easier",
+      "So the loss can be negative",
+      "Because the data is two dimensional"
+     ],
+     "answer": 0,
+     "shortcut": "Raw misses of plus 3 and minus 3 would add to zero and hide two bad predictions. Squares are always positive and grow fast for big misses.",
+     "equations": [
+      "eq-mse"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Different losses, different models",
+      "body": [
+       "Mean squared error is not the only choice. Mean absolute error (average size of the miss, unsquared) treats one big miss like several small ones, so it is less pulled around by outliers. Classification models use a different loss entirely, cross-entropy, which Module 4 builds.",
+       "Picking a loss is a business decision dressed as math: it encodes which mistakes are expensive. A forecasting team that hates stockouts more than overstock can use a loss that penalizes under-prediction more."
+      ]
+     },
+     {
+      "title": "From two dials to billions",
+      "body": [
+       "Here the model has two dials, w and b, and you can find the best line by hand. A language model has billions of dials and a loss averaged over trillions of words, yet the job is the same: one number, pushed down.",
+       "The next two lessons show how a computer finds which way to turn every dial at once."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Google Machine Learning Crash Course",
+      "where": "Linear regression module: Loss",
+      "why": "Squared and absolute loss compared on small datasets, with interactive exercises.",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression"
+     },
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 5, Section 5.1.4: Example: Linear Regression",
+      "why": "Linear regression and mean squared error in the notation the rest of deep learning uses.",
+      "url": "https://www.deeplearningbook.org/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m03-l2",
+   "title": "The gradient: which way is downhill",
+   "summary": "Derivative as slope, slope of a bowl, the gradient as one slope per dial",
+   "minutes": 5,
+   "hook": {
+    "image": "Imagine standing on a foggy mountainside at night with no map, trying to reach the valley. You cannot see the bottom, but you can feel which way the ground tilts under your feet. Every AI model learns exactly this way, one tilt at a time.",
+    "wonder": "A model with a billion dials cannot try every setting; there are more combinations than atoms in the universe. Yet training finds good settings in days. The trick is that the slope at your current spot tells you which way to turn every dial at once.",
+    "relational": "The ground under your feet is the loss, which comes from the training data. Change the data and the whole surface reshapes, with valleys in new places."
+   },
+   "steps": [
+    {
+     "id": "m03-l2-i1",
+     "type": "intuition",
+     "title": "Feel the tilt",
+     "doing": "Drag the yellow ball along the loss curve. The green line shows the slope where the ball sits. Watch the slope readout change sign as you cross the bottom.",
+     "sim": {
+      "type": "loss-descent",
+      "params": {
+       "w0": 6,
+       "showTangent": true
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Left of the bottom the curve falls, so the slope is negative; right of it the curve rises, so the slope is positive. At the very bottom the slope is zero. The farther from the bottom, the steeper the tilt."
+     },
+     "toy": "For $L = (w - 3)^2$, at $w = 5$ the slope is $2 \\times 2 = 4$: the loss rises 4 units per unit step to the right, so stepping left goes downhill.",
+     "what": "The derivative $\\frac{dL}{dw}$ is the slope of the loss curve at the current weight. For a bowl $L = (w - c)^2$ it is $2(w - c)$. With several dials, the gradient $\\nabla L$ stacks one slope per dial into an arrow.",
+     "measures": "How fast the loss changes as you nudge each dial, and in which direction.",
+     "why": "The sign says which way to turn a dial; the size says how much it matters. Every model learns by following the gradient downhill.",
+     "everyday": "A thermostat that overshoots and adjusts uses the same idea: measure which way the error tilts, then nudge against it.",
+     "equation": "\\frac{dL}{dw} \\approx \\frac{\\Delta L}{\\Delta w}, \\qquad \\frac{d}{dw}(w - c)^2 = 2(w - c), \\qquad \\nabla L = \\left(\\frac{\\partial L}{\\partial w}, \\frac{\\partial L}{\\partial b}\\right)",
+     "equationNote": "The curly $\\partial$ means the slope along one dial while the others stay fixed.",
+     "names": [
+      {
+       "term": "derivative",
+       "plain": "the slope of a curve at one point"
+      },
+      {
+       "term": "gradient",
+       "plain": "all the slopes, one per dial, as an arrow pointing uphill"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "What is the slope exactly at the bottom of the bowl?",
+       "answer": "Zero. The curve is flat there, which is how training knows it has arrived."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Make the bowl 10 times steeper, $L = 10(w - 3)^2$. What happens to every slope?",
+       "answer": "Every slope is 10 times bigger. The bottom stays at 3."
+      }
+     ]
+    },
+    {
+     "id": "m03-l2-d1",
+     "type": "drill",
+     "prompt": "The loss is $L = (w - 3)^2$. What is the slope at $w = 5$?",
+     "answer": 4,
+     "shortcut": "$2(5 - 3) = 4$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "What is the slope at $w = 3$?",
+      "answer": "0, the bottom of the bowl."
+     },
+     "plan": {
+      "find": "The slope of the loss at w = 5.",
+      "known": [
+       "$L = (w - 3)^2$",
+       "$w = 5$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-bowl-slope",
+        "use": true,
+        "why": "Slope of a squared distance is twice the distance."
+       },
+       {
+        "eq": "eq-slope",
+        "use": "alt",
+        "why": "Numerically: $L(5.1) - L(5) = 4.41 - 4 = 0.41$ over a step of 0.1 gives about 4."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "The loss is already given as a formula."
+       }
+      ],
+      "strategy": [
+       "Distance from the bottom: 5 minus 3.",
+       "Double it."
+      ],
+      "numbers": [
+       {
+        "ask": "Distance from the bottom: $5 - 3$.",
+        "answer": 2,
+        "line": "$w - c = 2$",
+        "move": "power-rule",
+        "hint": "Where is the bottom?",
+        "setup": "$5 - 3$",
+        "why": "The slope is twice this distance."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l2-d2",
+     "type": "drill",
+     "prompt": "Same loss, $L = (w - 3)^2$. What is the slope at $w = 1$?",
+     "answer": -4,
+     "shortcut": "$2(1 - 3) = -4$. Negative: the loss falls as $w$ grows, so increase $w$.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "For $L = 10(w - 3)^2$, what is the slope at $w = 1$?",
+      "answer": "Minus 40, ten times steeper."
+     },
+     "plan": {
+      "find": "The slope at w = 1.",
+      "known": [
+       "$L = (w - 3)^2$",
+       "$w = 1$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-bowl-slope",
+        "use": true,
+        "why": "Twice the signed distance from the bottom."
+       },
+       {
+        "eq": "eq-gradient",
+        "use": false,
+        "why": "There is only one dial here."
+       },
+       {
+        "eq": "eq-model",
+        "use": false,
+        "why": "No predictions are made."
+       }
+      ],
+      "strategy": [
+       "Signed distance $1 - 3$.",
+       "Double it."
+      ],
+      "numbers": [
+       {
+        "ask": "Signed distance: $1 - 3$.",
+        "answer": -2,
+        "line": "$w - c = -2$",
+        "move": "minus-sign",
+        "hint": "1 is left of 3.",
+        "setup": "$1 - 3$",
+        "why": "Left of the bottom, so the slope is negative."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l2-p1",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "Drag the ball to the spot where the slope is zero.",
+     "hint": "Where is the curve flat?",
+     "sim": {
+      "type": "loss-descent",
+      "params": {
+       "w0": -1,
+       "showTangent": true
+      }
+     },
+     "goal": {
+      "key": "slope",
+      "target": 0,
+      "tol": 0.001,
+      "answerText": "$w = 3$, the bottom"
+     },
+     "explanation": "Zero slope is the bottom of the bowl, the best weight. In real models a zero gradient can also mean a flat shelf or a saddle, one reason training uses tricks covered in Module 8.",
+     "equations": [
+      "eq-bowl-slope",
+      "eq-slope"
+     ]
+    },
+    {
+     "id": "m03-l2-d3",
+     "type": "drill",
+     "prompt": "The slope of the loss at the current weight is -4. Which way should the weight move to lower the loss?",
+     "choices": [
+      "Increase it",
+      "Decrease it",
+      "Leave it, the slope is negative",
+      "It depends on the bias"
+     ],
+     "answer": 0,
+     "shortcut": "A negative slope means the loss falls as the weight grows. Always step against the slope's sign.",
+     "equations": [
+      "eq-slope",
+      "eq-gradient"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "One slope per dial",
+      "body": [
+       "With two dials, $w$ and $b$, the loss is a bowl over a plane. Freeze $b$ and slice the bowl: the slope of that slice is $\\partial L / \\partial w$. Freeze $w$ instead and you get $\\partial L / \\partial b$. Stack the two and you have the gradient, an arrow that points straight uphill.",
+       "With a billion dials the bowl cannot be drawn, but the gradient is still one slope per dial. Module 7 shows how backpropagation computes all of them in about the time of one prediction."
+      ]
+     },
+     {
+      "title": "Why the slope of a bowl is twice the distance",
+      "body": [
+       "Expand $(w - c)^2 = w^2 - 2cw + c^2$ and take the slope of each term: $2w - 2c$. The power rule gives the $2w$, the constant $c^2$ has no slope, and the middle term contributes $-2c$. Factor and you get $2(w - c)$.",
+       "This is the same calculation, many times over, that a computer does for squared error with real data."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Neural Networks",
+      "where": "Chapter 2: Gradient descent, how neural networks learn",
+      "why": "The loss surface and the gradient drawn for a real network.",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+     },
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 4, Section 4.3: Gradient-Based Optimization",
+      "why": "Derivatives, partial derivatives and the gradient as the field uses them.",
+      "url": "https://www.deeplearningbook.org/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m03-l3",
+   "title": "Gradient descent and the learning rate",
+   "summary": "The update rule, step size, creeping, settling, overshooting and diverging",
+   "minutes": 5,
+   "hook": {
+    "image": "Engineers training large models sometimes watch the loss drop for days, then suddenly explode to infinity and wreck the run. Often the culprit is one number set too high: the learning rate. Too small and training crawls; too big and it blows up.",
+    "wonder": "Knowing which way is downhill is not enough; you also have to decide how big a step to take. Small steps are safe but slow. Big steps are fast until they jump clean over the valley and land higher than they started.",
+    "relational": "The best learning rate depends on how steep the loss surface is, which depends on the data and the model. A rate that works for one model can wreck another."
+   },
+   "steps": [
+    {
+     "id": "m03-l3-i1",
+     "type": "intuition",
+     "title": "Step, step, step",
+     "doing": "Tap Step a few times and watch the ball. Then reset, set the learning rate to 0.5 and step once. Try 1.0, then 1.05.",
+     "sim": {
+      "type": "loss-descent",
+      "params": {
+       "w0": -1,
+       "rate": 0.1,
+       "showTangent": true
+      },
+      "controls": [
+       {
+        "type": "slider",
+        "param": "rate",
+        "label": "Learning rate",
+        "min": 0.05,
+        "max": 1.1,
+        "step": 0.05
+       },
+       {
+        "type": "button",
+        "action": "step",
+        "label": "Step",
+        "primary": true
+       },
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Each step moves the ball against the slope by an amount set by the learning rate. Small rates creep toward the bottom, a rate of one half lands right on it, a rate of one bounces back and forth forever, and anything bigger flies off."
+     },
+     "toy": "From $w = 7$ on $L = (w - 3)^2$ the slope is 8. With rate $\\tfrac{1}{4}$ the step is $\\tfrac{1}{4} \\times 8 = 2$, landing at $w = 5$.",
+     "what": "Gradient descent repeats $w_{\\text{new}} = w - \\eta\\,\\frac{dL}{dw}$. The learning rate $\\eta$ (eta) scales each step. For every dial at once: $\\vec w_{\\text{new}} = \\vec w - \\eta\\,\\nabla L$.",
+     "measures": "How the dials move from one training step to the next.",
+     "why": "This one line is how essentially every neural network is trained, including the largest language models. Choosing the learning rate well is one of the most important practical decisions in training.",
+     "everyday": "Adjusting a shower's temperature is gradient descent: turn the knob against the error. Turn too little and you wait forever; turn too much and you swing from freezing to scalding.",
+     "equation": "w_{\\text{new}} = w - \\eta\\,\\frac{dL}{dw}",
+     "equationNote": "Minus, because the slope points uphill. For a bowl $(w - c)^2$ it becomes $w_{\\text{new}} - c = (1 - 2\\eta)(w - c)$: each step multiplies the distance to the bottom by $1 - 2\\eta$.",
+     "names": [
+      {
+       "term": "learning rate",
+       "plain": "how big each step is, relative to the slope"
+      },
+      {
+       "term": "diverge",
+       "plain": "steps that grow instead of shrink, so the loss blows up"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Set the learning rate to almost zero. What happens?",
+       "answer": "The ball barely moves. Training would take forever, and you pay for every step in compute."
+      },
+      {
+       "kind": "scaling",
+       "ask": "With the rate at 1.5, what happens to the distance from the bottom each step?",
+       "answer": "It doubles and flips side, since $1 - 2 \\times 1.5 = -2$. The loss grows without limit."
+      }
+     ]
+    },
+    {
+     "id": "m03-l3-d1",
+     "type": "drill",
+     "prompt": "The loss is $L = (w - 3)^2$, the weight is $w = 7$ and the learning rate is $\\tfrac{1}{4}$. Where is the weight after one gradient descent step?",
+     "answer": 5,
+     "shortcut": "$w_{\\text{new}} - 3 = (1 - \\tfrac{1}{2})(7 - 3) = 2$, so $w_{\\text{new}} = 5$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Where is the weight after one step with rate 0?",
+      "answer": "Still at 7. A zero rate never moves."
+     },
+     "plan": {
+      "find": "The weight after one step.",
+      "known": [
+       "$L = (w - 3)^2$",
+       "$w = 7$",
+       "$\\eta = \\tfrac{1}{4}$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-bowl-slope",
+        "use": true,
+        "why": "Gives the slope at 7."
+       },
+       {
+        "eq": "eq-gradient",
+        "use": false,
+        "why": "Only one dial."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "The loss is already given."
+       }
+      ],
+      "strategy": [
+       "Put the bowl's slope into the update rule.",
+       "Simplify to distance times a factor.",
+       "Put in the numbers."
+      ],
+      "derive": {
+       "prompt": "Put the slope $2(w - 3)$ into $w_{\\text{new}} = w - \\eta\\,\\frac{dL}{dw}$. Which form follows?",
+       "choices": [
+        "$w_{\\text{new}} - 3 = (1 - 2\\eta)(w - 3)$",
+        "$w_{\\text{new}} - 3 = (1 + 2\\eta)(w - 3)$",
+        "$w_{\\text{new}} - 3 = (1 - \\eta)(w - 3)^2$",
+        "$w_{\\text{new}} = w - \\eta$"
+       ],
+       "answer": 0,
+       "steps": [
+        "w_{\\text{new}} = w - 2\\eta\\,(w - 3)",
+        "w_{\\text{new}} - 3 = (w - 3) - 2\\eta\\,(w - 3)",
+        "w_{\\text{new}} - 3 = (1 - 2\\eta)(w - 3)"
+       ],
+       "result": "w_{\\text{new}} - 3 = (1 - 2\\eta)(w - 3)",
+       "explanation": "Each step multiplies the distance to the bottom by $1 - 2\\eta$. Between 0 and 1 in size it shrinks; at $\\eta = \\tfrac{1}{2}$ it is zero; past $\\eta = 1$ it grows. The plus sign choice would walk uphill.",
+       "start": "w_{\\text{new}} = w - \\eta\\,\\frac{dL}{dw}, \\quad \\frac{dL}{dw} = 2(w - 3)",
+       "goal": "w_{\\text{new}} - 3 = \\;?",
+       "moves": [
+        {
+         "ask": "Replace the slope with the bowl's slope.",
+         "choices": [
+          "$w_{\\text{new}} = w - 2\\eta\\,(w - 3)$",
+          "$w_{\\text{new}} = w - \\eta\\,(w - 3)^2$",
+          "$w_{\\text{new}} = w + 2\\eta\\,(w - 3)$"
+         ],
+         "answer": 0,
+         "line": "w_{\\text{new}} = w - 2\\eta\\,(w - 3)",
+         "move": "substitute",
+         "hint": "The slope of $(w - 3)^2$ is $2(w - 3)$.",
+         "why": "The update only needs the slope, and the bowl gives it directly."
+        },
+        {
+         "ask": "Subtract 3 from both sides, so both sides measure distance from the bottom.",
+         "choices": [
+          "$w_{\\text{new}} - 3 = (w - 3) - 2\\eta\\,(w - 3)$",
+          "$w_{\\text{new}} - 3 = w - 2\\eta\\,(w - 3)$",
+          "$w_{\\text{new}} = (w - 3) - 2\\eta$"
+         ],
+         "answer": 0,
+         "line": "w_{\\text{new}} - 3 = (w - 3) - 2\\eta\\,(w - 3)",
+         "move": "both-sides-add",
+         "hint": "On the right, $w - 3$ groups naturally.",
+         "why": "Measuring from the bottom makes the pattern visible."
+        },
+        {
+         "ask": "Pull out the common factor $(w - 3)$.",
+         "choices": [
+          "$w_{\\text{new}} - 3 = (1 - 2\\eta)(w - 3)$",
+          "$w_{\\text{new}} - 3 = (1 + 2\\eta)(w - 3)$",
+          "$w_{\\text{new}} - 3 = -2\\eta\\,(w - 3)$"
+         ],
+         "answer": 0,
+         "line": "w_{\\text{new}} - 3 = (1 - 2\\eta)(w - 3)",
+         "move": "factor-out",
+         "hint": "$(w - 3)$ appears in both terms; what multiplies it in each?",
+         "why": "Now one factor, 1 minus 2 eta, tells the whole story of the step."
+        }
+       ]
+      },
+      "numbers": [
+       {
+        "ask": "The factor $1 - 2\\eta$ with $\\eta = \\tfrac{1}{4}$.",
+        "answer": 0.5,
+        "line": "$1 - 2 \\times \\tfrac{1}{4} = \\tfrac{1}{2}$",
+        "move": "fractions",
+        "hint": "$2 \\times \\tfrac{1}{4} = \\tfrac{1}{2}$.",
+        "setup": "$1 - \\tfrac{1}{2}$",
+        "why": "The distance 4 halves to 2, so $w_{\\text{new}} = 3 + 2$."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l3-d2",
+     "type": "drill",
+     "prompt": "Same bowl, $L = (w - 3)^2$, learning rate 1, starting at $w = 5$. Where is the weight after one step?",
+     "answer": 1,
+     "shortcut": "Factor $1 - 2 = -1$: the distance flips from $+2$ to $-2$, so $w = 1$. The next step goes back to 5, forever.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "With rate 1.5 from w = 5, how far from the bottom after one step?",
+      "answer": "4, on the other side: the factor is $-2$, so the distance doubles. The run diverges."
+     },
+     "plan": {
+      "find": "The weight after one step at rate 1.",
+      "known": [
+       "$w = 5$",
+       "$\\eta = 1$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-step",
+        "use": true,
+        "why": "The update rule itself."
+       },
+       {
+        "eq": "eq-bowl-slope",
+        "use": true,
+        "why": "Slope at 5 is 4."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "Not needed."
+       }
+      ],
+      "strategy": [
+       "Slope at 5 is 4.",
+       "Step is 1 times 4, against the slope."
+      ],
+      "numbers": [
+       {
+        "ask": "Slope at w = 5.",
+        "answer": 4,
+        "line": "$\\frac{dL}{dw} = 2(5 - 3) = 4$",
+        "move": "power-rule",
+        "hint": "Twice the distance.",
+        "setup": "$2 \\times 2$",
+        "why": "Now subtract 1 times 4 from 5."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m03-l3-p1",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "Set the learning rate and tap Step until the loss is essentially zero. Then tap Check.",
+     "hint": "One rate gets there in a single step.",
+     "sim": {
+      "type": "loss-descent",
+      "params": {
+       "w0": -1,
+       "rate": 0.1,
+       "showTangent": true
+      },
+      "controls": [
+       {
+        "type": "slider",
+        "param": "rate",
+        "label": "Learning rate",
+        "min": 0.05,
+        "max": 1.1,
+        "step": 0.05
+       },
+       {
+        "type": "button",
+        "action": "step",
+        "label": "Step",
+        "primary": true
+       },
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "goal": {
+      "key": "loss",
+      "target": 0,
+      "tol": 0.01,
+      "answerText": "any rate that converges, fastest at $\\eta = 0.5$"
+     },
+     "explanation": "At $\\eta = 0.5$ the factor $1 - 2\\eta$ is zero, so one step lands on the bottom. Real losses are not perfect bowls, so in practice people try a few rates and keep the one whose loss falls fastest without blowing up.",
+     "equations": [
+      "eq-step"
+     ]
+    },
+    {
+     "id": "m03-l3-d3",
+     "type": "drill",
+     "prompt": "During training the loss drops for a while, then starts jumping up and down and climbing. What is the first thing to try?",
+     "choices": [
+      "Lower the learning rate",
+      "Raise the learning rate",
+      "Add more layers",
+      "Stop and declare the model done"
+     ],
+     "answer": 0,
+     "shortcut": "Jumping and climbing is the signature of steps that overshoot the valley. A smaller rate shortens the steps.",
+     "equations": [
+      "eq-step"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "The one-line algorithm behind modern AI",
+      "body": [
+       "Gradient descent was described by Cauchy in 1847. Modern training adds refinements (random mini-batches, momentum, the Adam optimizer, learning rates that warm up and then decay), covered in Module 8, but the core is still $w - \\eta\\,\\nabla L$.",
+       "Large training runs spend enormous effort choosing the learning rate schedule, because a bad one can waste millions of dollars of compute."
+      ]
+     },
+     {
+      "title": "Reading a loss curve",
+      "body": [
+       "Plot the loss after every step and you get a training curve. Smooth and falling means healthy. Flat from the start often means the rate is too small or something is broken. Spiky or rising means the rate is too big.",
+       "Teams in industry read these curves the way clinicians read vital signs. You will see many of them in later modules."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Google Machine Learning Crash Course",
+      "where": "Linear regression module: Gradient descent and Hyperparameters",
+      "why": "Learning rate, batch size and epochs, with an interactive exercise on picking a rate.",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression"
+     },
+     {
+      "source": "Andrej Karpathy, Neural Networks: Zero to Hero",
+      "where": "Lecture 1: The spelled-out intro to neural networks and backpropagation: building micrograd",
+      "why": "Builds gradient descent from scratch in a few dozen lines of Python, watching the loss fall step by step.",
+      "url": "https://karpathy.ai/zero-to-hero.html"
+     }
+    ]
+   }
+  }
+ ],
+ "exam": {
+  "passMark": 0.8,
+  "minutes": 12,
+  "questions": [
+   {
+    "id": "m03-x1",
+    "type": "drill",
+    "prompt": "A model's misses on four examples are 2, 0, -2 and 0. What is its mean squared error?",
+    "answer": 2,
+    "shortcut": "$(4 + 0 + 4 + 0) / 4 = 2$.",
+    "plan": {
+     "find": "The average squared miss.",
+     "known": [
+      "Misses 2, 0, -2, 0"
+     ],
+     "pick": [
+      {
+       "eq": "eq-mse",
+       "use": true,
+       "why": "Square, add, divide."
+      },
+      {
+       "eq": "eq-model",
+       "use": false,
+       "why": "Misses are given."
+      },
+      {
+       "eq": "eq-step",
+       "use": false,
+       "why": "No training step."
+      }
+     ],
+     "strategy": [
+      "Squares: 4, 0, 4, 0.",
+      "Average."
+     ]
+    }
+   },
+   {
+    "id": "m03-x2",
+    "type": "drill",
+    "prompt": "The loss is $L = (w - 1)^2$. What is the slope at $w = 4$?",
+    "answer": 6,
+    "shortcut": "$2(4 - 1) = 6$.",
+    "plan": {
+     "find": "The slope at w = 4.",
+     "known": [
+      "$L = (w - 1)^2$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-bowl-slope",
+       "use": true,
+       "why": "Twice the distance."
+      },
+      {
+       "eq": "eq-slope",
+       "use": "alt",
+       "why": "A numerical estimate works too."
+      },
+      {
+       "eq": "eq-mse",
+       "use": false,
+       "why": "Not needed."
+      }
+     ],
+     "strategy": [
+      "Distance 3.",
+      "Double."
+     ],
+     "derive": {
+      "prompt": "Find the slope of $(w - c)^2$ by expanding first.",
+      "choices": [
+       "$2(w - c)$",
+       "$2w$",
+       "$(w - c)$",
+       "$2(w - c)^2$"
+      ],
+      "answer": 0,
+      "steps": [
+       "(w - c)^2 = w^2 - 2cw + c^2",
+       "\\frac{d}{dw}\\left(w^2 - 2cw + c^2\\right) = 2w - 2c = 2(w - c)"
+      ],
+      "result": "\\frac{dL}{dw} = 2(w - c)",
+      "explanation": "Power rule on each term; the constant has no slope."
+     }
+    }
+   },
+   {
+    "id": "m03-x3",
+    "type": "drill",
+    "prompt": "On $L = (w - 1)^2$ with learning rate $\\tfrac{1}{4}$, starting at $w = 4$, where is the weight after one step?",
+    "answer": 2.5,
+    "shortcut": "Distance 3 times $(1 - \\tfrac{1}{2}) = 1.5$, so $w = 2.5$.",
+    "sanity": {
+     "kind": "limit",
+     "ask": "Where would rate 1/2 put it?",
+     "answer": "Exactly at 1, the bottom."
+    },
+    "plan": {
+     "find": "The weight after one step.",
+     "known": [
+      "$w = 4$",
+      "$\\eta = \\tfrac{1}{4}$",
+      "Bottom at 1"
+     ],
+     "pick": [
+      {
+       "eq": "eq-step",
+       "use": true,
+       "why": "The update rule."
+      },
+      {
+       "eq": "eq-bowl-slope",
+       "use": true,
+       "why": "Slope 6."
+      },
+      {
+       "eq": "eq-mse",
+       "use": false,
+       "why": "Not needed."
+      }
+     ],
+     "strategy": [
+      "Step $= \\tfrac{1}{4} \\times 6 = 1.5$.",
+      "Subtract from 4."
+     ],
+     "derive": {
+      "prompt": "For $L = (w - c)^2$, which describes one gradient descent step?",
+      "choices": [
+       "$w_{\\text{new}} - c = (1 - 2\\eta)(w - c)$",
+       "$w_{\\text{new}} - c = (1 + 2\\eta)(w - c)$",
+       "$w_{\\text{new}} = w - \\eta$"
+      ],
+      "answer": 0,
+      "steps": [
+       "w_{\\text{new}} = w - 2\\eta(w - c)",
+       "w_{\\text{new}} - c = (1 - 2\\eta)(w - c)"
+      ],
+      "result": "w_{\\text{new}} - c = (1 - 2\\eta)(w - c)",
+      "explanation": "Substitute the slope, subtract c, factor."
+     }
+    }
+   },
+   {
+    "id": "m03-x4",
+    "type": "drill",
+    "prompt": "The slope of the loss with respect to a weight is +6. Which way does gradient descent move the weight?",
+    "choices": [
+     "Down, against the slope",
+     "Up, with the slope",
+     "It stays",
+     "Randomly"
+    ],
+    "answer": 0,
+    "shortcut": "Positive slope means the loss rises as the weight grows, so the step lowers the weight.",
+    "equations": [
+     "eq-step",
+     "eq-slope"
+    ]
+   },
+   {
+    "id": "m03-x5",
+    "type": "puzzle",
+    "kind": "limiting-case",
+    "limit": "\\eta \\to 0",
+    "prompt": "What happens to training as the learning rate approaches zero?",
+    "choices": [
+     "It stays stable but barely moves",
+     "It diverges",
+     "It finishes in one step",
+     "It oscillates"
+    ],
+    "answer": 0,
+    "explanation": "Each step is the rate times the slope, so a tiny rate means tiny steps. Safe, but slow and expensive.",
+    "equations": [
+     "eq-step"
+    ]
+   },
+   {
+    "id": "m03-x6",
+    "type": "puzzle",
+    "kind": "scaling",
+    "prompt": "Every loss value is multiplied by 10 (same bowl shape, 10 times steeper). With the same learning rate, what happens to each step?",
+    "choices": [
+     "Each step is 10 times bigger",
+     "Steps stay the same",
+     "Each step is 10 times smaller",
+     "Steps are 100 times bigger"
+    ],
+    "answer": 0,
+    "explanation": "Slopes scale by 10, and the step is rate times slope. To keep the same behavior you would divide the rate by 10, which is why learning rates must suit the loss's scale.",
+    "equations": [
+     "eq-step",
+     "eq-bowl-slope"
+    ]
+   }
+  ]
+ }
+}

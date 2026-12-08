@@ -20,9 +20,17 @@
 import vectorAdd from './vectorAdd.js'
 import dotProduct from './dotProduct.js'
 import similaritySearch from './similaritySearch.js'
+import matrixTransform from './matrixTransform.js'
+import lineFit from './lineFit.js'
+import lossDescent from './lossDescent.js'
+import softmaxBars from './softmaxBars.js'
 
 export const SIMS = {
   'vector-add': vectorAdd,
   'dot-product': dotProduct,
   'similarity-search': similaritySearch,
+  'matrix-transform': matrixTransform,
+  'line-fit': lineFit,
+  'loss-descent': lossDescent,
+  'softmax-bars': softmaxBars,
 }
