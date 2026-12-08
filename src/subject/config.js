@@ -29,10 +29,10 @@ export default {
   /* ------------------------------------------------------------------ */
 
   theme: {
-    // Status bar, splash screen and the install background. Matches the dark "ink" palette.
-    background: '#0b1020',
+    // Status bar, splash screen and the install background. Matches ink-900 in src/subject/theme.css.
+    background: '#030a06',
     // One color per phase on the Path and Progress tabs (hex, used for rings and gradients).
-    phaseColors: ['#a78bfa', '#22d3ee', '#a3e635', '#fbbf24', '#f472b6'],
+    phaseColors: ['#39ff6a', '#00f0ff', '#ff2bd6', '#fcee0a', '#b026ff'],
     // The accent color for buttons, progress bars and the active tab is set in
     // src/subject/theme.css, where Tailwind can see it.
   },
