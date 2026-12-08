@@ -1,9 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0b1020"/>
-  <g fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M256 176 C 212 146 154 138 106 146 V 366 C 154 358 212 366 256 398" stroke="#22d3ee"/>
-    <path d="M256 176 C 300 146 358 138 406 146 V 366 C 358 358 300 366 256 398" stroke="#a78bfa"/>
-    <path d="M256 176 V 398" stroke="#f472b6"/>
+  <defs>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="vig" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#020805" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#020805" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#020805"/>
+  <g font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" text-anchor="middle">
+    <text x="40" y="60" fill="#22c55e" opacity="0.28">1</text>
+    <text x="40" y="106" fill="#22c55e" opacity="0.41">0</text>
+    <text x="40" y="152" fill="#22c55e" opacity="0.52">0</text>
+    <text x="40" y="198" fill="#22c55e" opacity="0.63">0</text>
+    <text x="40" y="244" fill="#22c55e" opacity="0.76">1</text>
+    <text x="40" y="290" fill="#d1ffd9" opacity="0.95">0</text>
+    <text x="88" y="60" fill="#22c55e" opacity="0.25">0</text>
+    <text x="88" y="106" fill="#22c55e" opacity="0.34">0</text>
+    <text x="88" y="152" fill="#22c55e" opacity="0.43">1</text>
+    <text x="88" y="198" fill="#22c55e" opacity="0.52">1</text>
+    <text x="88" y="244" fill="#22c55e" opacity="0.60">0</text>
+    <text x="88" y="290" fill="#22c55e" opacity="0.69">0</text>
+    <text x="88" y="336" fill="#22c55e" opacity="0.78">0</text>
+    <text x="88" y="382" fill="#d1ffd9" opacity="0.95">1</text>
+    <text x="136" y="244" fill="#22c55e" opacity="0.17">0</text>
+    <text x="136" y="290" fill="#22c55e" opacity="0.34">0</text>
+    <text x="136" y="336" fill="#22c55e" opacity="0.52">0</text>
+    <text x="136" y="382" fill="#22c55e" opacity="0.69">1</text>
+    <text x="136" y="428" fill="#d1ffd9" opacity="0.95">0</text>
+    <text x="184" y="60" fill="#22c55e" opacity="0.45">0</text>
+    <text x="184" y="106" fill="#22c55e" opacity="0.59">1</text>
+    <text x="184" y="152" fill="#22c55e" opacity="0.73">1</text>
+    <text x="184" y="198" fill="#d1ffd9" opacity="0.95">0</text>
+    <text x="232" y="60" fill="#22c55e" opacity="0.34">1</text>
+    <text x="232" y="106" fill="#22c55e" opacity="0.43">0</text>
+    <text x="232" y="152" fill="#22c55e" opacity="0.52">0</text>
+    <text x="232" y="198" fill="#22c55e" opacity="0.60">0</text>
+    <text x="232" y="244" fill="#22c55e" opacity="0.69">1</text>
+    <text x="232" y="290" fill="#22c55e" opacity="0.78">0</text>
+    <text x="232" y="336" fill="#d1ffd9" opacity="0.95">0</text>
+    <text x="280" y="60" fill="#22c55e" opacity="0.34">0</text>
+    <text x="280" y="106" fill="#22c55e" opacity="0.43">1</text>
+    <text x="280" y="152" fill="#22c55e" opacity="0.52">1</text>
+    <text x="280" y="198" fill="#22c55e" opacity="0.60">1</text>
+    <text x="280" y="244" fill="#22c55e" opacity="0.69">1</text>
+    <text x="280" y="290" fill="#22c55e" opacity="0.78">1</text>
+    <text x="280" y="336" fill="#d1ffd9" opacity="0.95">1</text>
+    <text x="328" y="60" fill="#22c55e" opacity="0.28">0</text>
+    <text x="328" y="106" fill="#22c55e" opacity="0.41">0</text>
+    <text x="328" y="152" fill="#22c55e" opacity="0.52">0</text>
+    <text x="328" y="198" fill="#22c55e" opacity="0.63">1</text>
+    <text x="328" y="244" fill="#22c55e" opacity="0.76">1</text>
+    <text x="328" y="290" fill="#d1ffd9" opacity="0.95">1</text>
+    <text x="376" y="60" fill="#22c55e" opacity="0.17">0</text>
+    <text x="376" y="106" fill="#22c55e" opacity="0.27">0</text>
+    <text x="376" y="152" fill="#22c55e" opacity="0.36">1</text>
+    <text x="376" y="198" fill="#22c55e" opacity="0.46">0</text>
+    <text x="376" y="244" fill="#22c55e" opacity="0.57">1</text>
+    <text x="376" y="290" fill="#22c55e" opacity="0.67">0</text>
+    <text x="376" y="336" fill="#22c55e" opacity="0.80">1</text>
+    <text x="376" y="382" fill="#d1ffd9" opacity="0.95">1</text>
+    <text x="424" y="198" fill="#22c55e" opacity="0.17">0</text>
+    <text x="424" y="244" fill="#22c55e" opacity="0.34">1</text>
+    <text x="424" y="290" fill="#22c55e" opacity="0.52">1</text>
+    <text x="424" y="336" fill="#22c55e" opacity="0.69">1</text>
+    <text x="424" y="382" fill="#d1ffd9" opacity="0.95">1</text>
+    <text x="472" y="244" fill="#22c55e" opacity="0.17">1</text>
+    <text x="472" y="290" fill="#22c55e" opacity="0.25">0</text>
+    <text x="472" y="336" fill="#22c55e" opacity="0.34">0</text>
+    <text x="472" y="382" fill="#22c55e" opacity="0.43">1</text>
+    <text x="472" y="428" fill="#22c55e" opacity="0.52">1</text>
+    <text x="472" y="474" fill="#22c55e" opacity="0.60">0</text>
   </g>
-  <circle cx="256" cy="110" r="28" fill="#fbbf24"/>
+  <rect width="512" height="512" rx="112" fill="url(#vig)"/>
+  <g filter="url(#glow)">
+    <g stroke="#39ff6a" stroke-width="12" stroke-linecap="round" opacity="0.9">
+      <path d="M128 190 L256 130 M128 190 L256 256 M128 190 L256 382"/>
+      <path d="M128 322 L256 130 M128 322 L256 256 M128 322 L256 382"/>
+      <path d="M256 130 L386 256 M256 256 L386 256 M256 382 L386 256"/>
+    </g>
+    <circle cx="128" cy="190" r="30" fill="#00f0ff"/>
+    <circle cx="128" cy="322" r="30" fill="#00f0ff"/>
+    <circle cx="256" cy="130" r="30" fill="#39ff6a"/>
+    <circle cx="256" cy="256" r="30" fill="#39ff6a"/>
+    <circle cx="256" cy="382" r="30" fill="#39ff6a"/>
+    <circle cx="386" cy="256" r="40" fill="#ff2bd6"/>
+  </g>
 </svg>

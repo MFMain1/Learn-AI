@@ -5,10 +5,10 @@
  *
  * The Home Screen icon and favicon are image files in public/ (see NEW_SUBJECT.md).
  */
-import { Atom, Sigma, Wand2 } from 'lucide-react'
+import { BrainCircuit, Sigma, Wand2 } from 'lucide-react'
 
 /** Spins on the loading screen while saved progress opens. */
-export const AppIcon = Atom
+export const AppIcon = BrainCircuit
 
 /** The reference sheet: its bottom tab and the header button inside lessons and exams. */
 export const ReferenceIcon = Sigma
