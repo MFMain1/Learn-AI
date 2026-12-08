@@ -17,12 +17,12 @@ export default {
   // Storage key for progress on the device. Every app needs its own: all your GitHub Pages
   // apps live on the same site (<user>.github.io), so two apps with the same id would share
   // one save. Lowercase letters, digits and dashes. Never change it after you start studying.
-  id: 'learning-app-template',
+  id: 'learn-ai',
 
-  name: 'Learning Mastery', // home screen title, install name and browser tab
-  shortName: 'Learning', // label under the Home Screen icon (12 characters or fewer)
-  description: 'Five-minute micro-lessons with guided practice and spaced review. Works fully offline.',
-  tagline: 'from first ideas to mastery', // Path tab: "N modules in N phases, <tagline>"
+  name: 'AI Mastery', // home screen title, install name and browser tab
+  shortName: 'Learn AI', // label under the Home Screen icon (12 characters or fewer)
+  description: 'How AI works underneath, from one neuron to large language models. Five-minute lessons, touch simulations and spaced review. Works fully offline.',
+  tagline: 'from one neuron to large language models', // Path tab: "N modules in N phases, <tagline>"
 
   /* ------------------------------------------------------------------ */
   /* Look                                                                */
@@ -32,7 +32,7 @@ export default {
     // Status bar, splash screen and the install background. Matches the dark "ink" palette.
     background: '#0b1020',
     // One color per phase on the Path and Progress tabs (hex, used for rings and gradients).
-    phaseColors: ['#22d3ee', '#a3e635', '#fbbf24', '#a78bfa', '#f472b6'],
+    phaseColors: ['#a78bfa', '#22d3ee', '#a3e635', '#fbbf24', '#f472b6'],
     // The accent color for buttons, progress bars and the active tab is set in
     // src/subject/theme.css, where Tailwind can see it.
   },

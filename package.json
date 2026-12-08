@@ -1,8 +1,8 @@
 {
-  "name": "learning-app-template",
+  "name": "learn-ai",
   "private": true,
   "version": "1.0.0",
-  "description": "Offline-first iPhone learning app template: micro-lessons, guided practice, spaced review and exams. One config file per subject.",
+  "description": "AI Mastery: offline-first iPhone app for learning how AI works, from one neuron to large language models.",
   "type": "module",
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
