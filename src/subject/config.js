@@ -35,6 +35,32 @@ export default {
     phaseColors: ['#39ff6a', '#00f0ff', '#ff2bd6', '#fcee0a', '#b026ff'],
     // The accent color for buttons, progress bars and the active tab is set in
     // src/subject/theme.css, where Tailwind can see it.
+    // Simulation canvas colors (src/utils/draw.js COLORS): neon on the green-black background.
+    simColors: {
+      panel: 'rgba(6, 22, 13, 0.92)',
+      grid: 'rgba(57, 255, 106, 0.07)',
+      gridMajor: 'rgba(57, 255, 106, 0.18)',
+      axis: 'rgba(190, 240, 205, 0.55)',
+      text: '#d7f5df',
+      muted: '#8fb39a',
+      faint: '#5c7a66',
+      cyan: '#00f0ff',
+      amber: '#fcee0a',
+      pink: '#ff2bd6',
+      lime: '#39ff6a',
+      violet: '#b026ff',
+      green: '#39ff6a',
+    },
+    // Reference sheet diagram colors (src/components/diagrams/primitives.jsx C).
+    diagramColors: {
+      axis: '#5c7a66',
+      text: '#8fb39a',
+      cyan: '#00f0ff',
+      amber: '#fcee0a',
+      pink: '#ff2bd6',
+      violet: '#b026ff',
+      lime: '#39ff6a',
+    },
   },
 
   /* ------------------------------------------------------------------ */
@@ -59,8 +85,8 @@ export default {
       enabled: true,
       tab: 'Math moves',
       title: 'Math moves',
-      subtitle: 'Algebra and calculus refreshers',
-      intro: 'The algebra and calculus moves that derivations use, each with what it is, why it is allowed and a small example. Inside a derivation, the hint button opens the one you need.',
+      subtitle: 'Vectors, algebra and calculus refreshers',
+      intro: 'The vector, algebra and calculus moves that the math inside AI uses, each with what it is, why it is allowed and a small example. Inside a derivation, the hint button opens the one you need.',
       item: 'Math move',
     },
     // Field names shown when a module is opened on the Path tab (from src/subject/data/curriculum.json).
@@ -77,26 +103,25 @@ export default {
   /* Teaching styles                                                     */
   /* ------------------------------------------------------------------ */
 
-  // Every lesson plays the same card sequence. The names and section titles are yours to set
-  // per subject; the layout and order stay the same. The defaults follow the physics app:
-  // a Carlo Rovelli style hook, a Newton Principia style picture first, Richard Feynman style
-  // plain words, and Feynman sanity checks.
+  // Every lesson plays the same card sequence. For AI: an everyday AI mystery as the hook (what the
+  // model learned from), a 3Blue1Brown style picture first, a Karpathy build-it-from-scratch explain
+  // card in Feynman's plain words, and Feynman sanity checks at the extremes and under scaling.
   teaching: {
     hook: {
-      label: 'The Big Picture', // card 1: the story that opens the lesson
+      label: 'The Glitch', // card 1: an everyday AI mystery
       wonder: 'What is strange here',
-      relational: 'Relative to what?',
+      relational: 'What it learned from',
       begin: 'Begin',
     },
     picture: {
-      label: 'Geometric Truth', // card 2: the simulation, before any symbols
+      label: 'See the Geometry', // card 2: the simulation, before any symbols
       tryThis: 'Try this',
       locked: 'Move the simulation first',
       reveal: 'What does the picture show?',
       shows: 'What the picture shows',
     },
     explain: {
-      label: 'What, How & Why', // card 3: plain words, then the equation
+      label: 'Build It From Scratch', // card 3: plain words, then the equation
       toy: 'Toy model',
       what: 'What the operation is',
       measures: 'What we are measuring',
@@ -121,8 +146,14 @@ export default {
   rules: {
     // Minimum derivation-first questions ("plan.derive") per lesson, per module and per exam,
     // by phase id. Phases not listed use "default". Set all to 0 for a subject without derivations.
+    // Agreed 08Dec2026: light in Phase 1, rising through Phase 4; none in the concept phases 5 and 6.
     ramp: {
       phase1: { lesson: 0, module: 1, exam: 2 },
+      phase2: { lesson: 0, module: 2, exam: 3 },
+      phase3: { lesson: 1, module: 3, exam: 3 },
+      phase4: { lesson: 1, module: 3, exam: 3 },
+      phase5: { lesson: 0, module: 0, exam: 0 },
+      phase6: { lesson: 0, module: 0, exam: 0 },
       default: { lesson: 0, module: 1, exam: 2 },
     },
     moduleExamMin: 6, // questions in every end-of-module exam

@@ -1,0 +1,1314 @@
+{
+ "id": "module01",
+ "number": 1,
+ "phase": "phase1",
+ "title": "Meaning as direction",
+ "subtitle": "How AI turns songs, photos and words into arrows, and finds what is alike by comparing directions",
+ "prerequisites": [],
+ "equations": [
+  {
+   "id": "eq-vector",
+   "lesson": "m01-l1",
+   "name": "A thing as a list of numbers",
+   "tex": "\\vec v = (v_1, v_2, \\dots, v_n)",
+   "meaning": "Each entry scores one feature, always in the same position; the whole list is one arrow in n dimensions.",
+   "diagram": "vector-list"
+  },
+  {
+   "id": "eq-length",
+   "lesson": "m01-l1",
+   "name": "Length of a vector",
+   "tex": "|\\vec v| = \\sqrt{v_1^2 + v_2^2 + \\dots + v_n^2}",
+   "meaning": "Square each entry, add, take the root: Pythagoras in as many dimensions as you like.",
+   "diagram": "vector-length"
+  },
+  {
+   "id": "eq-scale",
+   "lesson": "m01-l1",
+   "name": "Scaling a vector",
+   "tex": "k\\,\\vec v = (k v_1, k v_2, \\dots, k v_n)",
+   "meaning": "Multiply every entry by k: the arrow gets k times longer and, for k above 0, keeps its direction.",
+   "diagram": "vector-scale"
+  },
+  {
+   "id": "eq-dot",
+   "lesson": "m01-l2",
+   "name": "Dot product",
+   "tex": "\\vec a \\cdot \\vec b = a_1 b_1 + a_2 b_2 + \\dots + a_n b_n",
+   "meaning": "Multiply matching entries and add: large and positive when two lists are high in the same places.",
+   "diagram": "dot-product"
+  },
+  {
+   "id": "eq-dot-angle",
+   "lesson": "m01-l2",
+   "name": "Dot product and angle",
+   "tex": "\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta",
+   "meaning": "Length of one arrow times the shadow of the other on it; zero at a right angle, negative past it.",
+   "diagram": "dot-angle"
+  },
+  {
+   "id": "eq-cosine",
+   "lesson": "m01-l3",
+   "name": "Cosine similarity",
+   "tex": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+   "meaning": "Direction only, size removed: 1 for the same direction, 0 for unrelated, minus 1 for opposite.",
+   "diagram": "cosine-similarity",
+   "derivedIn": "m01-l3-d1"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "m01-l1",
+   "title": "Data as arrows: turning things into vectors",
+   "summary": "Vectors, embeddings, length in any number of dimensions, scaling",
+   "minutes": 5,
+   "hook": {
+    "image": "You hum a few bars and your phone names the song. You type “beach at sunset” and your photo app finds the right picture, even though you never labeled it. Neither app understands music or beaches the way you do; each one turned your input into a long list of numbers and went looking for the closest list.",
+    "wonder": "Songs, photos and words are not numbers, yet every modern AI system starts by turning them into lists of numbers. How can a list of numbers hold anything like meaning? The trick is that the numbers act as coordinates, so similar things land near each other.",
+    "relational": "The numbers mean nothing on their own. A model learned them from millions of examples, with the goal of placing things that show up together, or get searched together, close together. Train on different data and the same song lands somewhere else."
+   },
+   "steps": [
+    {
+     "id": "m01-l1-i1",
+     "type": "intuition",
+     "title": "A song is a point, and an arrow",
+     "doing": "Drag the tip of the arrow. Pretend the sideways direction is how energetic a song is and the upward direction is how happy it sounds. Watch the two colored shadows and the length readout.",
+     "sim": {
+      "type": "vector-add",
+      "params": {
+       "a": [
+        4,
+        3
+       ],
+       "showB": false,
+       "bounds": [
+        -1,
+        7,
+        -1,
+        6
+       ],
+       "labels": {
+        "a": "song",
+        "b": "B",
+        "sum": "sum"
+       }
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Any item scored on two features is a point on a plane, and the arrow from the corner to that point carries both scores at once. The arrow gets longer when either score grows, and its length comes from the right triangle its two shadows make."
+     },
+     "toy": "Rate a song from 0 to 5 on energy and on happiness. A calm, sad ballad might be $(1, 1)$; a loud party anthem might be $(5, 4)$. Those two numbers are the song, as far as this tiny model knows.",
+     "what": "A vector is an ordered list of numbers, $\\vec v = (v_1, v_2, \\dots, v_n)$. With two entries it is an arrow from the origin to the point $(v_1, v_2)$. Each position in the list always means the same feature.",
+     "measures": "How much of each feature an item has. Real embedding vectors from AI models have hundreds or thousands of entries, and the model learns what each one stands for.",
+     "why": "Computers compare, add and search numbers very fast. Once every song, photo or sentence is a vector, finding something similar becomes geometry: look for nearby arrows.",
+     "everyday": "Streaming recommendations, photo search on your phone and a chatbot looking up a company document all start the same way: turn each item into a vector, then look for vectors close to yours.",
+     "equation": "|\\vec v| = \\sqrt{v_1^2 + v_2^2 + \\dots + v_n^2}",
+     "equationNote": "In two dimensions this is Pythagoras on the arrow's shadows. Each extra dimension adds one more squared term under the root, nothing else changes.",
+     "names": [
+      {
+       "term": "vector",
+       "plain": "an ordered list of numbers, drawn as an arrow"
+      },
+      {
+       "term": "embedding",
+       "plain": "a vector a model learned to stand for an item, such as a word, an image or a song"
+      },
+      {
+       "term": "dimension",
+       "plain": "how many numbers are in the list"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Set every entry of a vector to zero. What is its length, and what does that say about the item?",
+       "answer": "Length 0. The arrow has no direction at all and scores nothing on every feature, so it carries no information about what the item is like."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Double every entry of $(3, 4)$. What happens to the length?",
+       "answer": "It doubles, from 5 to 10. Scaling a vector stretches the arrow without turning it."
+      }
+     ]
+    },
+    {
+     "id": "m01-l1-d1",
+     "type": "drill",
+     "prompt": "A song is scored $(6, 8)$ on energy and happiness. How long is its vector?",
+     "answer": 10,
+     "shortcut": "6-8-10 is the 3-4-5 triangle doubled. Spotting the triples 3-4-5, 6-8-10 and 5-12-13 skips the square root.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Check the scaling: how long is $(60, 80)$?",
+      "answer": "100. Multiply both entries by 10 and the length goes up by 10 while the direction stays the same."
+     },
+     "plan": {
+      "find": "The length of the song's vector.",
+      "known": [
+       "Energy score: 6",
+       "Happiness score: 8"
+      ],
+      "pick": [
+       {
+        "eq": "eq-length",
+        "use": true,
+        "why": "The length of an arrow from its entries: square, add, square root."
+       },
+       {
+        "eq": "eq-scale",
+        "use": "alt",
+        "why": "Another route: $(6, 8)$ is $2 \\times (3, 4)$, so its length is $2 \\times 5$."
+       },
+       {
+        "eq": "eq-vector",
+        "use": false,
+        "why": "That says how to write the list. It does not measure anything."
+       }
+      ],
+      "strategy": [
+       "Square and add: $36 + 64$.",
+       "Take the square root, or spot the 3-4-5 triangle doubled."
+      ],
+      "numbers": [
+       {
+        "ask": "Square each entry and add: $6^2 + 8^2$.",
+        "answer": 100,
+        "line": "$6^2 + 8^2 = 36 + 64 = 100$",
+        "move": "pythagoras",
+        "hint": "$36 + 64$.",
+        "setup": "$36 + 64$",
+        "why": "The length squared is the sum of the squared entries."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l1-d2",
+     "type": "drill",
+     "prompt": "A photo embedding has three entries, $(2, 3, 6)$. How long is it?",
+     "answer": 7,
+     "shortcut": "$4 + 9 + 36 = 49$ and $\\sqrt{49} = 7$. The same Pythagoras rule, with one more squared term for the third dimension.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Check the limit: if the photo scored only on the third feature, $(0, 0, 6)$, how long would it be?",
+      "answer": "6. With one nonzero entry, the length is just that entry's size, as it should be."
+     },
+     "plan": {
+      "find": "The length of a vector with three entries.",
+      "known": [
+       "Entries: $2$, $3$ and $6$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-length",
+        "use": true,
+        "why": "The length rule works in any number of dimensions: one squared term per entry."
+       },
+       {
+        "eq": "eq-scale",
+        "use": false,
+        "why": "Nothing is being stretched here; there is just one vector to measure."
+       },
+       {
+        "eq": "eq-vector",
+        "use": false,
+        "why": "That only names the entries. You already have them."
+       }
+      ],
+      "strategy": [
+       "Square each of the three entries.",
+       "Add them and take the square root."
+      ],
+      "numbers": [
+       {
+        "ask": "Square and add: $2^2 + 3^2 + 6^2$.",
+        "answer": 49,
+        "line": "$4 + 9 + 36 = 49$",
+        "move": "pythagoras",
+        "hint": "$4 + 9 = 13$, then add 36.",
+        "setup": "$4 + 9 + 36$",
+        "why": "Each dimension adds its own squared term."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l1-p1",
+     "type": "puzzle",
+     "kind": "vector-builder",
+     "prompt": "A remix is twice as energetic and twice as happy as the song $(2, 1)$. Drag the arrow to the remix.",
+     "hint": "Multiply each entry by 2.",
+     "sim": {
+      "type": "vector-add",
+      "params": {
+       "a": [
+        2,
+        1
+       ],
+       "showB": false,
+       "bounds": [
+        -1,
+        7,
+        -1,
+        6
+       ],
+       "target": null,
+       "labels": {
+        "a": "remix",
+        "b": "B",
+        "sum": "sum"
+       }
+      }
+     },
+     "goal": {
+      "key": "sum",
+      "target": [
+       4,
+       2
+      ],
+      "answerText": "$(4, 2)$"
+     },
+     "explanation": "Scaling by 2 doubles every entry: $2 \\times (2, 1) = (4, 2)$. The arrow points the same way and is twice as long, $2\\sqrt{5}$ instead of $\\sqrt{5}$.",
+     "equations": [
+      "eq-scale",
+      "eq-length"
+     ]
+    },
+    {
+     "id": "m01-l1-d3",
+     "type": "drill",
+     "prompt": "A language model stores every word as a vector with 768 entries. What does 768 tell you?",
+     "choices": [
+      "How many features each word is scored on, its dimension",
+      "How many words the model knows",
+      "How long each word's arrow is",
+      "How similar two words are"
+     ],
+     "answer": 0,
+     "shortcut": "768 is the dimension: every word becomes one arrow in a 768-dimensional space. The vocabulary size, the arrow lengths and the similarities are all separate numbers.",
+     "equations": [
+      "eq-vector"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Where embedding numbers come from",
+      "body": [
+       "In this lesson you picked the features yourself: energy and happiness. Real models do not. A model starts with random vectors and adjusts them during training so that items that should match end up close together. Words that appear in similar sentences, photos that share captions and songs played by the same listeners drift toward each other.",
+       "The cost of learned features is that single entries rarely have a clean meaning. Entry 412 of a word vector is not the happiness score. Meaning lives in directions through the space, which is why the next two lessons measure directions."
+      ]
+     },
+     {
+      "title": "Why hundreds of dimensions",
+      "body": [
+       "Two features cannot separate a lullaby from a slow love song. Each added dimension gives the model another independent way for two items to differ. Common text embedding models use a few hundred to a few thousand dimensions.",
+       "Your intuition from 2D carries over: length is still the square root of the sum of squares, and an arrow still has one direction. Pictures in this app stay 2D so you can drag them, and the formulas carry the idea to any size."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Essence of Linear Algebra",
+      "where": "Chapter 1: Vectors, what even are they?",
+      "why": "The three views of a vector (an arrow, a list of numbers, and something you can add and scale), animated.",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra"
+     },
+     {
+      "source": "Google Machine Learning Crash Course",
+      "where": "Embeddings module",
+      "why": "How models turn words, movies and other items into vectors, with interactive examples.",
+      "url": "https://developers.google.com/machine-learning/crash-course/embeddings"
+     },
+     {
+      "source": "Mathematics for Machine Learning (Deisenroth, Faisal and Ong)",
+      "where": "Chapter 2, Section 2.4: Vector Spaces; Chapter 3, Section 3.1: Norms",
+      "why": "The precise definitions behind vectors and length, written for machine learning.",
+      "url": "https://mml-book.github.io/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m01-l2",
+   "title": "The dot product: how much two arrows agree",
+   "summary": "Dot product entry by entry, as lengths times cosine, sign and right angles",
+   "minutes": 5,
+   "hook": {
+    "image": "A music app notices you skip every slow song and replay every fast one, and within a week its picks feel uncanny. Under the hood it keeps one vector for your taste and one for each song, and it scores every song with a single multiply and add.",
+    "wonder": "One number cannot describe a song, and one number cannot describe your taste. So how does one number say how well they match? The score rewards features where both lists are high together and penalizes features where they pull in opposite directions.",
+    "relational": "Your taste vector was learned from what you played, skipped and replayed. The song vectors were learned from what millions of other listeners did. The score can only be as good as that history."
+   },
+   "steps": [
+    {
+     "id": "m01-l2-i1",
+     "type": "intuition",
+     "title": "Agreement as a shadow",
+     "doing": "Drag the pink arrow around the blue one. Watch the green shadow it casts on the blue arrow's line, and the score at the top. Try to make the score zero, then negative.",
+     "sim": {
+      "type": "dot-product",
+      "params": {
+       "a": [
+        4,
+        0
+       ],
+       "b": [
+        2,
+        3
+       ],
+       "bounds": [
+        -5,
+        6,
+        -3,
+        5
+       ],
+       "lockA": false
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The score is large when the two arrows point the same way, drops to zero at a right angle, and turns negative when they point apart. It equals the blue arrow's length times the length of the pink arrow's shadow on it."
+     },
+     "toy": "Your taste is $(3, 1)$: you love energy and mildly like happy songs. A song scored $(2, 2)$ earns $3 \\times 2 + 1 \\times 2 = 8$. A slow, sad song at $(0, 1)$ earns only 1.",
+     "what": "The dot product multiplies matching entries and adds them: $\\vec a \\cdot \\vec b = a_1 b_1 + a_2 b_2 + \\dots + a_n b_n$. The result is a single number, not a vector.",
+     "measures": "How strongly two lists rise and fall together. Each matching pair adds its own product, so a feature where both are large adds a lot, and a feature where they have opposite signs subtracts.",
+     "why": "It is the most used operation in AI. Every artificial neuron computes one, every attention score inside a chatbot is one, and every similarity search starts with them.",
+     "everyday": "A job site or a dating app can rank candidates by the dot product between your profile vector and theirs, then show the highest scores first.",
+     "equation": "\\vec a \\cdot \\vec b = a_1 b_1 + \\dots + a_n b_n = |\\vec a|\\,|\\vec b|\\cos\\theta",
+     "equationNote": "Two ways to read the same number: entry by entry, or as the two lengths times the cosine of the angle between the arrows.",
+     "names": [
+      {
+       "term": "dot product",
+       "plain": "multiply matching entries and add; one number that measures agreement"
+      },
+      {
+       "term": "orthogonal",
+       "plain": "at a right angle; the dot product is zero, so the two are unrelated in this space"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Put the pink arrow at exactly a right angle to the blue one, $\\theta = 90^\\circ$. What is the dot product?",
+       "answer": "Zero, since $\\cos 90^\\circ = 0$ and the shadow disappears. The entries agree: $(4, 0) \\cdot (0, 3) = 0 + 0 = 0$."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Double the pink arrow. What happens to the dot product?",
+       "answer": "It doubles. Every product in the sum doubles, and so does the shadow. The dot product cares about size as well as direction, which the next lesson fixes."
+      }
+     ]
+    },
+    {
+     "id": "m01-l2-d1",
+     "type": "drill",
+     "prompt": "Your taste vector is $(3, 1)$ and a song is $(2, 4)$. What is their dot product?",
+     "answer": 10,
+     "shortcut": "$3 \\times 2 + 1 \\times 4 = 6 + 4 = 10$. Multiply in pairs, then add.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "If the song's scores doubled to $(4, 8)$, what would the dot product be?",
+      "answer": "20. Doubling one vector doubles every product, so the dot product doubles."
+     },
+     "plan": {
+      "find": "The dot product of the taste vector and the song vector.",
+      "known": [
+       "Taste: $(3, 1)$",
+       "Song: $(2, 4)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-dot",
+        "use": true,
+        "why": "You have the entries, so multiply matching pairs and add."
+       },
+       {
+        "eq": "eq-dot-angle",
+        "use": false,
+        "why": "That needs the angle between the arrows, which you do not have."
+       },
+       {
+        "eq": "eq-length",
+        "use": false,
+        "why": "Lengths are not asked for, and the entry form never needs them."
+       }
+      ],
+      "strategy": [
+       "Multiply first entries, then second entries.",
+       "Add the two products."
+      ],
+      "numbers": [
+       {
+        "ask": "First feature: $3 \\times 2$.",
+        "answer": 6,
+        "line": "$3 \\times 2 = 6$",
+        "move": "dot-product",
+        "hint": "Energy times energy.",
+        "setup": "$3 \\times 2$",
+        "why": "Each feature contributes its own product."
+       },
+       {
+        "ask": "Second feature: $1 \\times 4$.",
+        "answer": 4,
+        "line": "$1 \\times 4 = 4$",
+        "move": "dot-product",
+        "hint": "Happiness times happiness.",
+        "setup": "$1 \\times 4$",
+        "why": "Now add the two contributions for the score."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l2-d2",
+     "type": "drill",
+     "prompt": "Two word vectors are $(2, -1, 3)$ and $(1, 4, 2)$. What is their dot product?",
+     "answer": 4,
+     "shortcut": "$2 - 4 + 6 = 4$. The middle feature has opposite signs, so it pulls the score down.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Check the limit: dot $(2, -1, 3)$ with itself. What do you get, and what does it mean?",
+      "answer": "$4 + 1 + 9 = 14$, its length squared. An arrow agrees with itself completely, so its dot product with itself is as large as it can be for its length."
+     },
+     "plan": {
+      "find": "The dot product of two three-entry vectors.",
+      "known": [
+       "$(2, -1, 3)$",
+       "$(1, 4, 2)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-dot",
+        "use": true,
+        "why": "Multiply matching entries and add. It works for any number of entries."
+       },
+       {
+        "eq": "eq-dot-angle",
+        "use": false,
+        "why": "No angle is given; the entry form is direct."
+       },
+       {
+        "eq": "eq-scale",
+        "use": false,
+        "why": "Neither vector is a stretched copy of the other."
+       }
+      ],
+      "strategy": [
+       "Multiply the three matching pairs, keeping signs.",
+       "Add the three products."
+      ],
+      "numbers": [
+       {
+        "ask": "The middle pair: $(-1) \\times 4$.",
+        "answer": -4,
+        "line": "$(-1) \\times 4 = -4$",
+        "move": "minus-sign",
+        "hint": "A negative times a positive is negative.",
+        "setup": "$-(1 \\times 4)$",
+        "why": "Opposite signs mean the two words disagree on this feature, so it lowers the score."
+       },
+       {
+        "ask": "The other two pairs: $2 \\times 1 + 3 \\times 2$.",
+        "answer": 8,
+        "line": "$2 + 6 = 8$",
+        "move": "dot-product",
+        "hint": "$2 + 6$.",
+        "setup": "$2 + 6$",
+        "why": "Now combine: 8 plus the minus 4 from the middle."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l2-p1",
+     "type": "puzzle",
+     "kind": "vector-builder",
+     "prompt": "Drag the pink arrow so its dot product with the blue arrow $(3, 1)$ is exactly zero.",
+     "hint": "You need $3 b_1 + b_2 = 0$. Try $b_1 = -1$.",
+     "sim": {
+      "type": "dot-product",
+      "params": {
+       "a": [
+        3,
+        1
+       ],
+       "b": [
+        1,
+        3
+       ],
+       "lockA": true,
+       "bounds": [
+        -5,
+        6,
+        -4,
+        5
+       ]
+      }
+     },
+     "goal": {
+      "key": "dot",
+      "target": 0,
+      "answerText": "any arrow at a right angle to $(3, 1)$, such as $(-1, 3)$ or $(1, -3)$"
+     },
+     "explanation": "A zero dot product means a right angle: $(3, 1) \\cdot (-1, 3) = -3 + 3 = 0$. In an embedding space, orthogonal vectors are unrelated: knowing one tells you nothing about the other.",
+     "equations": [
+      "eq-dot",
+      "eq-dot-angle"
+     ]
+    },
+    {
+     "id": "m01-l2-d3",
+     "type": "drill",
+     "prompt": "Two arrows have lengths 4 and 5 and point $60^\\circ$ apart. What is their dot product?",
+     "answer": 10,
+     "shortcut": "$4 \\times 5 \\times \\cos 60^\\circ = 20 \\times \\tfrac{1}{2} = 10$.",
+     "plan": {
+      "find": "The dot product from lengths and an angle.",
+      "known": [
+       "Lengths 4 and 5",
+       "Angle $60^\\circ$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-dot-angle",
+        "use": true,
+        "why": "You have lengths and an angle, which is exactly what this form uses."
+       },
+       {
+        "eq": "eq-dot",
+        "use": false,
+        "why": "That needs the entries, which you do not have."
+       },
+       {
+        "eq": "eq-length",
+        "use": false,
+        "why": "The lengths are already given."
+       }
+      ],
+      "strategy": [
+       "Multiply the lengths: 20.",
+       "Multiply by $\\cos 60^\\circ$."
+      ],
+      "numbers": [
+       {
+        "ask": "What is $\\cos 60^\\circ$? (Fractions like 1/2 work on the keypad.)",
+        "answer": 0.5,
+        "line": "$\\cos 60^\\circ = \\tfrac{1}{2}$",
+        "move": "components",
+        "hint": "Half of an equilateral triangle has a 60 degree angle, and the side next to it is half the long side.",
+        "setup": "$\\cos 60^\\circ = \\tfrac{?}{2}$",
+        "why": "Worth knowing by heart: $\\cos 60^\\circ = \\tfrac{1}{2}$."
+       }
+      ]
+     }
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Two formulas, one number",
+      "body": [
+       "The entry form is what computers use: multiply and add, which graphics chips do billions of times a second. The angle form is what people use to think, because it says the score is length times length times how aligned the arrows are.",
+       "They agree because of the law of cosines. Expanding the squared length of the difference of two arrows produces the entry sum on one side and the cosine on the other. Mathematics for Machine Learning works this through in its chapter on inner products."
+      ]
+     },
+     {
+      "title": "Why size gets in the way",
+      "body": [
+       "A taste vector built from a heavy listener has large entries; one from a new user has small ones. Their dot products with the same song differ a lot even if their tastes point the same way. A long document's vector can likewise beat a short, more relevant one.",
+       "That is why search systems usually divide out the lengths, which is the cosine similarity of the next lesson. Some systems normalize every vector to length 1 when they store it, so the plain dot product already is the cosine."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Essence of Linear Algebra",
+      "where": "Chapter 9: Dot products and duality",
+      "why": "The projection picture of the dot product, and why the entry form and the shadow form agree.",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra"
+     },
+     {
+      "source": "Mathematics for Machine Learning (Deisenroth, Faisal and Ong)",
+      "where": "Chapter 3, Section 3.2: Inner Products and Section 3.5: Angles and Orthogonality",
+      "why": "The dot product as the inner product machine learning uses, and orthogonality defined through it.",
+      "url": "https://mml-book.github.io/"
+     },
+     {
+      "source": "Introduction to Linear Algebra (Gilbert Strang)",
+      "where": "Chapter 1, Section 1.2: Lengths and Dot Products",
+      "why": "A short, worked treatment of dot products, lengths and the angle between vectors."
+     }
+    ]
+   }
+  },
+  {
+   "id": "m01-l3",
+   "title": "Cosine similarity: search by meaning",
+   "summary": "Cosine similarity, why size is removed, nearest neighbor search",
+   "minutes": 5,
+   "hook": {
+    "image": "Search your photos for “dog” and you get dogs, including the one you never tagged. Ask a support chatbot about getting your money back and it pulls up the refund policy, even though you never typed the word “refund”. Both systems compare the directions of vectors instead of matching words, and the score they use most is a cosine.",
+    "wonder": "A long review and a two-word review can say the same thing, yet their vectors can have very different lengths. If raw dot products decided search results, long documents would win every time. Something has to ignore size and keep only direction.",
+    "relational": "Which directions count as close depends on how the embedding model was trained. A model trained on product reviews and one trained on medical papers will disagree about which words belong together."
+   },
+   "steps": [
+    {
+     "id": "m01-l3-i1",
+     "type": "intuition",
+     "title": "Search by direction",
+     "doing": "Drag the yellow query arrow. The item that points most nearly the same way lights up green, and the readout ranks the top three. Try a short query and a long one in the same direction.",
+     "sim": {
+      "type": "similarity-search",
+      "params": {
+       "items": [
+        {
+         "label": "cat",
+         "v": [
+          4,
+          1
+         ]
+        },
+        {
+         "label": "dog",
+         "v": [
+          3,
+          2
+         ]
+        },
+        {
+         "label": "car",
+         "v": [
+          -1,
+          4
+         ]
+        },
+        {
+         "label": "truck",
+         "v": [
+          -2,
+          3
+         ]
+        }
+       ],
+       "query": [
+        1,
+        3
+       ],
+       "axisLabels": [
+        "animal",
+        "vehicle"
+       ],
+       "bounds": [
+        -4,
+        6,
+        -1,
+        5
+       ]
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Only the direction of the query matters. Stretching or shrinking it along the same line never changes which item wins, because the score is the cosine of the angle between arrows."
+     },
+     "toy": "Two reviews say the same thing: a short one scored $(1, 2)$ and a long one scored $(3, 6)$. Their dot products with anything differ by a factor of 3, yet they point the same way, so their cosine similarity is exactly 1.",
+     "what": "Cosine similarity divides the dot product by both lengths: $\\cos\\theta = \\dfrac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}$. It always lands between minus 1 and 1.",
+     "measures": "How closely two items point in the same direction in embedding space, with size taken out.",
+     "why": "Search, recommendations, duplicate detection and chatbot retrieval all rank by it, because a vector's length often reflects things like text length or popularity rather than meaning.",
+     "everyday": "When a chatbot answers from a company's documents, it turns your question into a vector and pulls the passages with the highest cosine similarity. That step is called retrieval, and Phase 5 builds a full system on it.",
+     "equation": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+     "equationNote": "Divide the dot product by both lengths. The lengths cancel any stretching, so only the angle is left.",
+     "names": [
+      {
+       "term": "cosine similarity",
+       "plain": "the dot product with both lengths divided out; a score from minus 1 to 1"
+      },
+      {
+       "term": "nearest neighbor",
+       "plain": "the stored item with the highest similarity to the query"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "What is the cosine similarity of a vector with itself, and with its exact opposite?",
+       "answer": "1 with itself, since $\\theta = 0$, and minus 1 with its opposite, since $\\theta = 180^\\circ$. Every other pair lands between."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Multiply the query by 10. What happens to its cosine similarity with every item?",
+       "answer": "Nothing. The dot product and the query's length both grow 10 times, and the factor cancels."
+      }
+     ]
+    },
+    {
+     "id": "m01-l3-d1",
+     "type": "drill",
+     "prompt": "Two sentence vectors are $(3, 4)$ and $(4, 3)$. What is their cosine similarity? (Decimals like 0.5 work on the keypad.)",
+     "answer": 0.96,
+     "shortcut": "$\\dfrac{24}{5 \\times 5} = \\dfrac{24}{25} = 0.96$. Very similar: the two arrows are only about $16^\\circ$ apart.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Double the first vector to $(6, 8)$. What is the cosine similarity now?",
+      "answer": "Still 0.96: $\\dfrac{48}{10 \\times 5} = 0.96$. The doubling cancels."
+     },
+     "plan": {
+      "find": "The cosine similarity of two sentence vectors.",
+      "known": [
+       "$\\vec a = (3, 4)$",
+       "$\\vec b = (4, 3)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-dot-angle",
+        "use": true,
+        "why": "Solving it for $\\cos\\theta$ gives cosine similarity."
+       },
+       {
+        "eq": "eq-dot",
+        "use": true,
+        "why": "Gives the top of the fraction from the entries."
+       },
+       {
+        "eq": "eq-length",
+        "use": true,
+        "why": "Gives the two lengths on the bottom."
+       },
+       {
+        "eq": "eq-scale",
+        "use": false,
+        "why": "Neither vector is a stretched copy of the other."
+       }
+      ],
+      "strategy": [
+       "Solve $\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta$ for $\\cos\\theta$.",
+       "Find the dot product and both lengths.",
+       "Divide."
+      ],
+      "derive": {
+       "prompt": "Start from $\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta$. Which formula for $\\cos\\theta$ follows?",
+       "choices": [
+        "$\\cos\\theta = \\dfrac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}$",
+        "$\\cos\\theta = \\dfrac{|\\vec a|\\,|\\vec b|}{\\vec a \\cdot \\vec b}$",
+        "$\\cos\\theta = \\vec a \\cdot \\vec b \\;|\\vec a|\\,|\\vec b|$",
+        "$\\cos\\theta = \\dfrac{\\vec a \\cdot \\vec b}{|\\vec a| + |\\vec b|}$"
+       ],
+       "answer": 0,
+       "steps": [
+        "\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta",
+        "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}"
+       ],
+       "result": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+       "explanation": "Divide both sides by the two lengths. The sum $|\\vec a| + |\\vec b|$ choice fails the scaling check: doubling both vectors would change it.",
+       "start": "\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta",
+       "goal": "\\cos\\theta = \\;?",
+       "moves": [
+        {
+         "ask": "The lengths multiply $\\cos\\theta$. Which move leaves $\\cos\\theta$ alone on one side?",
+         "choices": [
+          "Divide both sides by $|\\vec a|\\,|\\vec b|$",
+          "Subtract $|\\vec a|\\,|\\vec b|$ from both sides",
+          "Square both sides"
+         ],
+         "answer": 0,
+         "line": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+         "move": "both-sides-multiply",
+         "hint": "A factor multiplying one side moves to the other side underneath.",
+         "why": "Dividing by the same nonzero number keeps the balance, and the lengths are not zero for real vectors."
+        },
+        {
+         "ask": "Double $\\vec a$. What happens to the right side?",
+         "choices": [
+          "It stays the same",
+          "It doubles",
+          "It halves"
+         ],
+         "answer": 0,
+         "line": "\\frac{2\\,\\vec a \\cdot \\vec b}{2\\,|\\vec a|\\,|\\vec b|} = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+         "move": "scale-cancels",
+         "hint": "Doubling a vector doubles its dot products and its length.",
+         "why": "The factor 2 appears on top and bottom and cancels, so the formula measures direction only."
+        }
+       ]
+      },
+      "numbers": [
+       {
+        "ask": "Dot product: $3 \\times 4 + 4 \\times 3$.",
+        "answer": 24,
+        "line": "$\\vec a \\cdot \\vec b = 12 + 12 = 24$",
+        "move": "dot-product",
+        "hint": "$12 + 12$.",
+        "setup": "$12 + 12$",
+        "why": "The top of the fraction."
+       },
+       {
+        "ask": "Each length is $\\sqrt{9 + 16}$. What is it?",
+        "answer": 5,
+        "line": "$|\\vec a| = |\\vec b| = 5$",
+        "move": "pythagoras",
+        "hint": "The 3-4-5 triangle.",
+        "setup": "$\\sqrt{25}$",
+        "why": "The bottom of the fraction is $5 \\times 5 = 25$."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l3-d2",
+     "type": "drill",
+     "prompt": "A search query is $(2, 0)$ and a document is $(3, 4)$. What is their cosine similarity?",
+     "answer": 0.6,
+     "shortcut": "$\\dfrac{6}{2 \\times 5} = 0.6$. A moderate match: they share direction along the first feature only.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Turn the document until it points straight up, $(0, 5)$. What is the similarity?",
+      "answer": "0. At a right angle the dot product is zero. In search, a score near 0 means unrelated."
+     },
+     "plan": {
+      "find": "The cosine similarity of the query and the document.",
+      "known": [
+       "Query $(2, 0)$",
+       "Document $(3, 4)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-cosine",
+        "use": true,
+        "why": "This is exactly the score asked for."
+       },
+       {
+        "eq": "eq-dot",
+        "use": true,
+        "why": "Gives the top of the fraction."
+       },
+       {
+        "eq": "eq-length",
+        "use": true,
+        "why": "Gives the lengths on the bottom."
+       },
+       {
+        "eq": "eq-scale",
+        "use": false,
+        "why": "Neither vector is a scaled copy of the other."
+       }
+      ],
+      "strategy": [
+       "Dot product on top.",
+       "Product of lengths on the bottom.",
+       "Divide."
+      ],
+      "numbers": [
+       {
+        "ask": "Dot product: $2 \\times 3 + 0 \\times 4$.",
+        "answer": 6,
+        "line": "$\\vec q \\cdot \\vec d = 6$",
+        "move": "dot-product",
+        "hint": "The second product is zero.",
+        "setup": "$6 + 0$",
+        "why": "The top of the fraction."
+       },
+       {
+        "ask": "Product of the lengths: the query has length 2 and the document length 5.",
+        "answer": 10,
+        "line": "$|\\vec q|\\,|\\vec d| = 2 \\times 5 = 10$",
+        "move": "pythagoras",
+        "hint": "$(3, 4)$ is the 3-4-5 triangle.",
+        "setup": "$2 \\times 5$",
+        "why": "The bottom of the fraction."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m01-l3-p1",
+     "type": "puzzle",
+     "kind": "vector-builder",
+     "prompt": "Drag the query so the closest item is “truck”.",
+     "hint": "Point the query up and to the left, nearer the truck arrow than the car arrow.",
+     "sim": {
+      "type": "similarity-search",
+      "params": {
+       "items": [
+        {
+         "label": "cat",
+         "v": [
+          4,
+          1
+         ]
+        },
+        {
+         "label": "dog",
+         "v": [
+          3,
+          2
+         ]
+        },
+        {
+         "label": "car",
+         "v": [
+          -1,
+          4
+         ]
+        },
+        {
+         "label": "truck",
+         "v": [
+          -2,
+          3
+         ]
+        }
+       ],
+       "query": [
+        2,
+        2
+       ],
+       "axisLabels": [
+        "animal",
+        "vehicle"
+       ],
+       "bounds": [
+        -4,
+        6,
+        -1,
+        5
+       ]
+      }
+     },
+     "goal": {
+      "key": "nearest",
+      "target": 3,
+      "answerText": "a query closer in direction to truck than to car, such as $(-2, 3)$ or $(-3, 2)$"
+     },
+     "explanation": "Search returns the item at the smallest angle to the query. Any query between truck's direction and the far left wins truck, whatever its length.",
+     "equations": [
+      "eq-cosine"
+     ]
+    },
+    {
+     "id": "m01-l3-p2",
+     "type": "puzzle",
+     "kind": "scaling",
+     "prompt": "A search engine ranks documents by raw dot product instead of cosine similarity. One document is another pasted three times over, so its vector is 3 times longer. What happens?",
+     "choices": [
+      "The longer copy scores 3 times higher and climbs the ranking",
+      "Both copies score the same",
+      "The longer copy scores lower",
+      "Its score is multiplied by 9"
+     ],
+     "answer": 0,
+     "explanation": "The dot product scales with length, so tripling the vector triples the score with no new meaning. Cosine similarity divides the length out and scores both copies the same.",
+     "equations": [
+      "eq-dot",
+      "eq-cosine"
+     ]
+    },
+    {
+     "id": "m01-l3-d3",
+     "type": "drill",
+     "prompt": "A support chatbot scores three passages against your question: refund policy 0.82, shipping times 0.41, careers page $-0.05$. Which one does it pull first?",
+     "choices": [
+      "Refund policy",
+      "Shipping times",
+      "Careers page",
+      "None of them, since no score reaches 1"
+     ],
+     "answer": 0,
+     "shortcut": "Retrieval takes the highest cosine similarity. A score does not need to reach 1; it only needs to beat the others, and many systems also set a floor below which nothing is returned.",
+     "equations": [
+      "eq-cosine"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Nearest neighbor search at scale",
+      "body": [
+       "Comparing a query with every stored vector is fine for a thousand items and too slow for a billion. Vector databases use approximate nearest neighbor indexes that group similar vectors, so a search checks only the most promising groups and accepts a small chance of missing the true best match.",
+       "That trade between speed and exactness comes back in Phase 5, when you design a retrieval system and choose how many passages to pull for each question."
+      ]
+     },
+     {
+      "title": "What a cosine score does not tell you",
+      "body": [
+       "A high score means two items point the same way in the model's space, which reflects how the model was trained. It does not guarantee the passage answers the question. Negation is a classic gap: a sentence and its opposite can share most of their words and land close together.",
+       "Scores are also only comparable within one model. A 0.8 from one embedding model and a 0.8 from another do not mean the same thing, so thresholds have to be tuned per model."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Speech and Language Processing, 3rd edition draft (Jurafsky and Martin)",
+      "where": "Chapter 6: Vector Semantics and Embeddings, Section 6.4: Cosine for measuring similarity",
+      "why": "Cosine similarity on real word vectors, with worked examples of why raw dot products favor frequent words.",
+      "url": "https://web.stanford.edu/~jurafsky/slp3/"
+     },
+     {
+      "source": "3Blue1Brown, Neural Networks",
+      "where": "Chapter 5: But what is a GPT? (the section on word embeddings)",
+      "why": "Shows how a language model's embedding space puts related words in similar directions, and how dot products measure it.",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+     },
+     {
+      "source": "Google Machine Learning Crash Course",
+      "where": "Embeddings module, measuring similarity",
+      "why": "Compares dot product, cosine and distance as similarity measures and when each fits.",
+      "url": "https://developers.google.com/machine-learning/crash-course/embeddings"
+     }
+    ]
+   }
+  }
+ ],
+ "exam": {
+  "passMark": 0.8,
+  "minutes": 12,
+  "questions": [
+   {
+    "id": "m01-x1",
+    "type": "drill",
+    "prompt": "An item's embedding is $(5, 12)$. How long is it?",
+    "answer": 13,
+    "shortcut": "The 5-12-13 triangle: $\\sqrt{25 + 144} = \\sqrt{169} = 13$.",
+    "plan": {
+     "find": "The length of the vector.",
+     "known": [
+      "Entries 5 and 12"
+     ],
+     "pick": [
+      {
+       "eq": "eq-length",
+       "use": true,
+       "why": "Square, add, square root."
+      },
+      {
+       "eq": "eq-dot",
+       "use": "alt",
+       "why": "Another route: the vector dotted with itself is the length squared, $25 + 144$."
+      },
+      {
+       "eq": "eq-cosine",
+       "use": false,
+       "why": "That compares two vectors; there is only one here."
+      }
+     ],
+     "strategy": [
+      "$25 + 144 = 169$.",
+      "Square root."
+     ]
+    }
+   },
+   {
+    "id": "m01-x2",
+    "type": "drill",
+    "prompt": "What is the dot product of $(1, 2, 3)$ and $(4, 0, 2)$?",
+    "answer": 10,
+    "shortcut": "$4 + 0 + 6 = 10$.",
+    "plan": {
+     "find": "The dot product.",
+     "known": [
+      "$(1, 2, 3)$ and $(4, 0, 2)$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-dot",
+       "use": true,
+       "why": "You have entries: multiply matching pairs and add."
+      },
+      {
+       "eq": "eq-dot-angle",
+       "use": false,
+       "why": "No angle is given."
+      },
+      {
+       "eq": "eq-length",
+       "use": false,
+       "why": "Lengths are not needed for the entry form."
+      }
+     ],
+     "strategy": [
+      "Multiply three matching pairs.",
+      "Add."
+     ]
+    }
+   },
+   {
+    "id": "m01-x3",
+    "type": "drill",
+    "prompt": "Two arrows of length 2 and 6 have a dot product of 6. What is the cosine of the angle between them?",
+    "answer": 0.5,
+    "shortcut": "$\\dfrac{6}{2 \\times 6} = \\dfrac{1}{2}$, so the arrows are $60^\\circ$ apart.",
+    "sanity": {
+     "kind": "limit",
+     "ask": "What would the dot product be if the arrows pointed the same way?",
+     "answer": "$2 \\times 6 = 12$, the largest possible for these lengths, giving cosine 1."
+    },
+    "plan": {
+     "find": "The cosine of the angle.",
+     "known": [
+      "Lengths 2 and 6",
+      "Dot product 6"
+     ],
+     "pick": [
+      {
+       "eq": "eq-cosine",
+       "use": true,
+       "why": "Dot product over the product of lengths."
+      },
+      {
+       "eq": "eq-dot-angle",
+       "use": "alt",
+       "why": "The same relation before dividing: $6 = 2 \\times 6 \\times \\cos\\theta$."
+      },
+      {
+       "eq": "eq-dot",
+       "use": false,
+       "why": "No entries are given."
+      }
+     ],
+     "strategy": [
+      "Solve the angle form for the cosine.",
+      "Divide 6 by 12."
+     ],
+     "derive": {
+      "prompt": "From $\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta$, which expression gives $\\cos\\theta$?",
+      "choices": [
+       "$\\dfrac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}$",
+       "$\\dfrac{|\\vec a|\\,|\\vec b|}{\\vec a \\cdot \\vec b}$",
+       "$\\vec a \\cdot \\vec b - |\\vec a|\\,|\\vec b|$"
+      ],
+      "answer": 0,
+      "steps": [
+       "\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta",
+       "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}"
+      ],
+      "result": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+      "explanation": "Divide both sides by the product of the lengths."
+     }
+    }
+   },
+   {
+    "id": "m01-x4",
+    "type": "drill",
+    "prompt": "Two document vectors are $(6, 8)$ and $(3, 4)$. What is their cosine similarity?",
+    "answer": 1,
+    "shortcut": "$(6, 8) = 2 \\times (3, 4)$, the same direction, so the cosine is exactly 1. By numbers: $\\dfrac{18 + 32}{10 \\times 5} = 1$.",
+    "plan": {
+     "find": "The cosine similarity.",
+     "known": [
+      "$(6, 8)$ and $(3, 4)$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-scale",
+       "use": true,
+       "why": "One vector is twice the other, so they share a direction."
+      },
+      {
+       "eq": "eq-cosine",
+       "use": "alt",
+       "why": "Working it out by numbers gives the same answer."
+      },
+      {
+       "eq": "eq-length",
+       "use": false,
+       "why": "Not needed once you see the two point the same way."
+      }
+     ],
+     "strategy": [
+      "Notice one vector is a stretched copy of the other.",
+      "Same direction means cosine 1."
+     ],
+     "derive": {
+      "prompt": "Show what happens to cosine similarity when $\\vec a$ is replaced by $k\\,\\vec a$ with $k > 0$.",
+      "choices": [
+       "It stays the same",
+       "It is multiplied by $k$",
+       "It is multiplied by $k^2$",
+       "It is divided by $k$"
+      ],
+      "answer": 0,
+      "steps": [
+       "\\frac{(k\\vec a) \\cdot \\vec b}{|k\\vec a|\\,|\\vec b|} = \\frac{k\\,(\\vec a \\cdot \\vec b)}{k\\,|\\vec a|\\,|\\vec b|}",
+       "= \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}"
+      ],
+      "result": "\\cos\\theta \\text{ is unchanged by scaling}",
+      "explanation": "Scaling multiplies the dot product and the length by the same k, which cancels."
+     }
+    }
+   },
+   {
+    "id": "m01-x5",
+    "type": "drill",
+    "prompt": "Which pair has the highest cosine similarity?",
+    "choices": [
+     "$(1, 0)$ and $(5, 0)$",
+     "$(1, 0)$ and $(1, 1)$",
+     "$(1, 0)$ and $(0, 1)$",
+     "$(1, 0)$ and $(-1, 0)$"
+    ],
+    "answer": 0,
+    "shortcut": "$(5, 0)$ points exactly along $(1, 0)$: cosine 1. The others score about 0.71, 0 and minus 1. Length does not matter.",
+    "equations": [
+     "eq-cosine",
+     "eq-scale"
+    ]
+   },
+   {
+    "id": "m01-x6",
+    "type": "puzzle",
+    "kind": "scaling",
+    "prompt": "A recommender doubles your taste vector because you listened twice as much this month. Songs are ranked by cosine similarity. What changes in your recommendations?",
+    "choices": [
+     "Nothing changes",
+     "Every score doubles and the order changes",
+     "Every score halves",
+     "Only the top song changes"
+    ],
+    "answer": 0,
+    "explanation": "Cosine similarity ignores length, so doubling the taste vector leaves every score and the ranking the same. With raw dot products every score would double, though the order would still hold.",
+    "equations": [
+     "eq-cosine",
+     "eq-scale"
+    ]
+   },
+   {
+    "id": "m01-x7",
+    "type": "puzzle",
+    "kind": "limiting-case",
+    "limit": "\\theta \\to 90^\\circ",
+    "prompt": "A query vector sits at a right angle to every stored document. What do the cosine similarities say?",
+    "choices": [
+     "Every score is 0, so nothing stored is related",
+     "Every score is 1, so everything matches",
+     "Every score is minus 1",
+     "The scores depend on the document lengths"
+    ],
+    "answer": 0,
+    "explanation": "At $90^\\circ$ the cosine is 0 whatever the lengths. A good retrieval system returns nothing rather than a random passage in this case.",
+    "equations": [
+     "eq-cosine",
+     "eq-dot-angle"
+    ]
+   }
+  ]
+ }
+}

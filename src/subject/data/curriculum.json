@@ -1,17 +1,41 @@
 {
- "title": "Sample curriculum",
+ "title": "AI Mastery curriculum (agreed 08Dec2026)",
  "phases": [
   {
    "id": "phase1",
    "number": 1,
-   "title": "Sample phase: how the app works",
-   "focus": "One worked module that shows every card, question type and exam"
+   "title": "Foundations: the math a model is made of",
+   "focus": "Vectors, matrices, derivatives and probability as the four tools every model uses"
   },
   {
    "id": "phase2",
    "number": 2,
-   "title": "Your first real phase",
-   "focus": "Planned modules sit here as locked slots until their lessons are written"
+   "title": "Neural networks from scratch",
+   "focus": "One neuron to a trained network, with backpropagation worked out by hand"
+  },
+  {
+   "id": "phase3",
+   "number": 3,
+   "title": "Representations: how models see and read",
+   "focus": "Images, words and sequences as vectors a network can learn from"
+  },
+  {
+   "id": "phase4",
+   "number": 4,
+   "title": "Transformers, large language models and beyond",
+   "focus": "Attention, the transformer, pretraining, assistants and the other model families"
+  },
+  {
+   "id": "phase5",
+   "number": 5,
+   "title": "The AI engineer toolkit",
+   "focus": "Choosing, prompting, connecting, adapting and evaluating models in real systems"
+  },
+  {
+   "id": "phase6",
+   "number": 6,
+   "title": "The AI sector and the business case",
+   "focus": "The industry map, business functions, project delivery, governance and the CTO pitch"
   }
  ],
  "modules": [
@@ -19,32 +43,411 @@
    "id": "module01",
    "number": 1,
    "phase": "phase1",
-   "title": "Sample module: Slopes, Vectors and Projectiles",
-   "concepts": "Velocity as a slope, distance as an area, vectors as arrows with components, projectiles",
-   "mathRefresher": "Derivatives as slopes, integrals as accumulated area, dimensional analysis",
-   "simulation": "Drag a position graph, vector tips and a launch angle and watch the numbers update",
+   "title": "Meaning as direction",
+   "concepts": "Data as vectors, embeddings, dot product as similarity, cosine similarity, nearest neighbors (photo search, recommendations)",
+   "mathRefresher": "Vectors, length, dot product, angle between vectors",
+   "simulation": "Drag vectors and watch their length, dot product and similarity change with the angle",
    "plannedLessons": 3,
    "plannedTitles": [
-    "Slopes and areas: velocity from position",
-    "Vectors: arrows with components",
-    "Projectiles and dimensional scaling"
+    "Data as arrows: turning things into vectors",
+    "The dot product: how much two arrows agree",
+    "Cosine similarity: search by meaning"
    ]
   },
   {
    "id": "module02",
    "number": 2,
-   "phase": "phase2",
-   "title": "Your first module",
-   "concepts": "Replace this slot with the first module of your subject's syllabus",
-   "mathRefresher": "The refresher this module needs, if any",
-   "simulation": "The touch simulation that shows the idea before any symbols",
-   "plannedLessons": 5,
+   "phase": "phase1",
+   "title": "Matrices that move space",
+   "concepts": "A layer as a matrix times a vector, weights, bias, stacking layers, why two linear layers collapse into one",
+   "mathRefresher": "Matrix times vector, matrix product as composition, linearity",
+   "simulation": "Drag the columns of a 2 by 2 matrix and watch a grid of points stretch, rotate and shear",
+   "plannedLessons": 3,
    "plannedTitles": [
-    "First lesson title",
-    "Second lesson title",
-    "Third lesson title",
-    "Fourth lesson title",
-    "Fifth lesson title"
+    "A matrix is a machine that moves arrows",
+    "Weights and bias: one layer of a network",
+    "Stacking layers: why two linear layers make one"
+   ]
+  },
+  {
+   "id": "module03",
+   "number": 3,
+   "phase": "phase1",
+   "title": "Learning by going downhill",
+   "concepts": "Model, parameters, loss (mean squared error), gradient, learning rate, gradient descent, overshoot and divergence",
+   "mathRefresher": "Derivative as slope, partial derivatives, the gradient vector",
+   "simulation": "Drag a line through points and watch the loss bowl; release a ball on the loss surface and tune the step size",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Loss: a score for how wrong a model is",
+    "The gradient: which way is downhill",
+    "Gradient descent and the learning rate"
+   ]
+  },
+  {
+   "id": "module04",
+   "number": 4,
+   "phase": "phase1",
+   "title": "Predictions as probabilities",
+   "concepts": "Scores to probabilities with softmax, temperature, likelihood, cross-entropy loss, why log probabilities",
+   "mathRefresher": "Exponentials and logs, probability distributions, expected value",
+   "simulation": "Slide three raw scores and watch the softmax bars and the cross-entropy for the right answer",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Softmax: turning scores into probabilities",
+    "Temperature: confident or creative",
+    "Cross-entropy: the price of surprise",
+    "Field case: search deviation reports by meaning"
+   ]
+  },
+  {
+   "id": "module05",
+   "number": 5,
+   "phase": "phase2",
+   "title": "One neuron",
+   "concepts": "Weighted sum plus bias, threshold, the perceptron, decision boundary, logistic regression, the XOR problem",
+   "mathRefresher": "Equation of a line and a plane, the sigmoid, sign of a dot product",
+   "simulation": "Drag a decision line across red and blue points and watch which ones flip",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "The perceptron: a vote with weights",
+    "Decision boundaries and logistic regression",
+    "The XOR wall"
+   ]
+  },
+  {
+   "id": "module06",
+   "number": 6,
+   "phase": "phase2",
+   "title": "Going deep",
+   "concepts": "Hidden layers, nonlinearity (ReLU), folding space, why depth helps, solving XOR",
+   "mathRefresher": "Piecewise linear functions, function composition",
+   "simulation": "Watch a ReLU layer fold the plane so tangled points become separable by one line",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Hidden layers and ReLU",
+    "Folding space to solve XOR",
+    "Why depth beats width"
+   ]
+  },
+  {
+   "id": "module07",
+   "number": 7,
+   "phase": "phase2",
+   "title": "Backpropagation",
+   "concepts": "Computation graph, forward pass, backward pass, local gradients, gradients flowing to every weight",
+   "mathRefresher": "Chain rule, multivariable chain rule, sums of paths",
+   "simulation": "Nudge one input of a small graph and watch every downstream value and gradient update",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Computation graphs and the forward pass",
+    "The chain rule, backward",
+    "Gradients for every weight"
+   ]
+  },
+  {
+   "id": "module08",
+   "number": 8,
+   "phase": "phase2",
+   "title": "Training in practice",
+   "concepts": "Mini-batches and stochastic gradient descent, train and validation split, overfitting, regularization, initialization, momentum and Adam",
+   "mathRefresher": "Averages and variance, exponential moving average",
+   "simulation": "Fit a curve with too many knobs and watch training loss fall while validation loss rises",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Mini-batches and stochastic gradient descent",
+    "Overfitting and the validation set",
+    "Momentum, Adam and good starting weights",
+    "Field case: predict a failed batch"
+   ]
+  },
+  {
+   "id": "module09",
+   "number": 9,
+   "phase": "phase3",
+   "title": "Seeing with filters",
+   "concepts": "Convolution, kernels as pattern detectors, feature maps, pooling, weight sharing, AlexNet and ImageNet",
+   "mathRefresher": "Convolution as a sliding dot product, 2D grids as matrices",
+   "simulation": "Slide a 3 by 3 kernel over a pixel grid and paint the edge map it produces",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Convolution: a sliding dot product",
+    "Feature maps and pooling",
+    "From edges to objects: AlexNet"
+   ]
+  },
+  {
+   "id": "module10",
+   "number": 10,
+   "phase": "phase3",
+   "title": "Words as vectors",
+   "concepts": "Tokens, one-hot vectors, learned embeddings, word2vec, analogies as vector arithmetic",
+   "mathRefresher": "Vector addition and subtraction, high dimensions and projection to 2D",
+   "simulation": "Drag words on an embedding map and try king minus man plus woman",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Tokens and one-hot vectors",
+    "Learned embeddings and word2vec",
+    "Analogies as vector arithmetic"
+   ]
+  },
+  {
+   "id": "module11",
+   "number": 11,
+   "phase": "phase3",
+   "title": "Predicting the next word",
+   "concepts": "Language modeling, bigram counts, sampling, recurrent networks, vanishing gradients, why long context is hard",
+   "mathRefresher": "Conditional probability, repeated multiplication and decay",
+   "simulation": "Type a word and watch a bigram table pick the next one; stretch a sequence and watch the gradient fade",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Language modeling with bigram counts",
+    "Sampling the next word",
+    "Recurrent networks and fading gradients",
+    "Field case: read and sort lab notes"
+   ]
+  },
+  {
+   "id": "module12",
+   "number": 12,
+   "phase": "phase4",
+   "title": "Attention",
+   "concepts": "Queries, keys and values, scaled dot product, attention weights, self-attention, masking",
+   "mathRefresher": "Matrix products as many dot products at once, softmax by rows, dividing by the square root of the dimension",
+   "simulation": "Drag a query vector and watch the attention weights over a short sentence shift",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Queries, keys and values",
+    "Scaled dot-product attention",
+    "Self-attention and masking"
+   ]
+  },
+  {
+   "id": "module13",
+   "number": 13,
+   "phase": "phase4",
+   "title": "The transformer block",
+   "concepts": "Multi-head attention, residual stream, layer norm, MLP block, positional encoding",
+   "mathRefresher": "Mean and variance, sine and cosine as position codes",
+   "simulation": "Toggle the residual path and watch a signal survive or fade through 12 layers",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Multi-head attention",
+    "The residual stream and layer norm",
+    "Position, the MLP and the full block"
+   ]
+  },
+  {
+   "id": "module14",
+   "number": 14,
+   "phase": "phase4",
+   "title": "Pretraining at scale",
+   "concepts": "Tokenization (byte pair encoding), next-token cross-entropy over a vocabulary, data, compute, scaling laws",
+   "mathRefresher": "Logarithms and power laws, log-log plots",
+   "simulation": "Merge byte pairs in a short text; slide compute on a log-log plot and read off the loss",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Tokenization with byte pair encoding",
+    "Next-token loss over a vocabulary",
+    "Scaling laws: data, parameters and compute"
+   ]
+  },
+  {
+   "id": "module15",
+   "number": 15,
+   "phase": "phase4",
+   "title": "From base model to assistant",
+   "concepts": "Supervised fine-tuning, preference training (RLHF), reasoning models, sampling with temperature and top-p",
+   "mathRefresher": "Probability reweighting, expected reward",
+   "simulation": "Slide temperature and top-p and watch the next-token bars sharpen or spread",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Supervised fine-tuning",
+    "Preference training and RLHF",
+    "Sampling, reasoning and why answers vary"
+   ]
+  },
+  {
+   "id": "module16",
+   "number": 16,
+   "phase": "phase4",
+   "title": "Beyond text",
+   "concepts": "Diffusion for images, vision and audio models, multimodal models, reinforcement learning",
+   "mathRefresher": "Adding and removing noise, reward and discounting",
+   "simulation": "Drag a denoising slider and watch a noisy image resolve step by step",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Diffusion: images from noise",
+    "Vision, audio and multimodal models",
+    "Reinforcement learning: from games to robots",
+    "Field case: a lab assistant built on a language model"
+   ]
+  },
+  {
+   "id": "module17",
+   "number": 17,
+   "phase": "phase5",
+   "title": "Choosing and running a model",
+   "concepts": "Open and closed models, size versus cost and speed, the key-value cache, context windows, quantization, hosting",
+   "mathRefresher": "Counting multiplies, bits per number, cost per million tokens",
+   "simulation": "Slide model size, context length and precision and watch memory, latency and cost move",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Open and closed models",
+    "Memory, the key-value cache and context windows",
+    "Quantization, latency and cost"
+   ]
+  },
+  {
+   "id": "module18",
+   "number": 18,
+   "phase": "phase5",
+   "title": "Prompting and context",
+   "concepts": "System prompts, examples in the prompt, structured output, context engineering, prompt injection",
+   "mathRefresher": "Token budgets and simple ratios",
+   "simulation": "Fill a context window block by block and see what gets cut when it overflows",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "System prompts and examples",
+    "Structured output and context engineering",
+    "Prompt injection"
+   ]
+  },
+  {
+   "id": "module19",
+   "number": 19,
+   "phase": "phase5",
+   "title": "Retrieval-augmented generation",
+   "concepts": "Chunking, embedding search, vector databases, reranking, citing sources, when retrieval fails",
+   "mathRefresher": "Nearest neighbors in high dimensions, precision and recall",
+   "simulation": "Drop a question into a document map and watch which passages get pulled in",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Chunking and embedding search",
+    "Vector databases and reranking",
+    "When retrieval fails"
+   ]
+  },
+  {
+   "id": "module20",
+   "number": 20,
+   "phase": "phase5",
+   "title": "Tools and agents",
+   "concepts": "Function calling, the Model Context Protocol, agent loops, guardrails, human approval",
+   "mathRefresher": "Success over many steps (0.9 to the power n)",
+   "simulation": "Chain agent steps and watch end-to-end success fall as each step's reliability changes",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Function calling",
+    "The Model Context Protocol",
+    "Agent loops and guardrails"
+   ]
+  },
+  {
+   "id": "module21",
+   "number": 21,
+   "phase": "phase5",
+   "title": "Adapting a model",
+   "concepts": "Prompt versus retrieval versus fine-tuning, LoRA, distillation, data quality",
+   "mathRefresher": "Low-rank matrices and parameter counts",
+   "simulation": "Slide a LoRA rank and compare trainable parameters with the full model",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Prompt, retrieve or fine-tune?",
+    "LoRA and low-rank updates",
+    "Distillation and data quality"
+   ]
+  },
+  {
+   "id": "module22",
+   "number": 22,
+   "phase": "phase5",
+   "title": "Evaluation and operations",
+   "concepts": "Evals, test sets, LLM-as-judge, hallucination rates, monitoring, cost and latency in production",
+   "mathRefresher": "Base rates, confidence intervals in plain terms",
+   "simulation": "Slide a model's confidence against its accuracy and see where it is overconfident",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Evals and test sets",
+    "LLM as judge and hallucination rates",
+    "Monitoring cost, latency and quality",
+    "Field case: a document assistant for quality teams"
+   ]
+  },
+  {
+   "id": "module23",
+   "number": 23,
+   "phase": "phase6",
+   "title": "The AI stack and sector",
+   "concepts": "Chips and compute, cloud platforms, frontier labs, open-weight models, application companies, money and bottlenecks",
+   "mathRefresher": "Orders of magnitude, unit economics",
+   "simulation": "Tap through the stack from chip to app and see who supplies each layer",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Chips and compute",
+    "Clouds, labs and open weights",
+    "Where the money and bottlenecks are"
+   ]
+  },
+  {
+   "id": "module24",
+   "number": 24,
+   "phase": "phase6",
+   "title": "AI across business functions",
+   "concepts": "Operations and manufacturing, finance, marketing, people, predictive versus generative models",
+   "mathRefresher": "Forecast error, false positives and false negatives",
+   "simulation": "Slide a fraud model's threshold and watch caught fraud trade off against flagged good customers",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Operations and manufacturing",
+    "Finance and marketing",
+    "People, and predictive versus generative"
+   ]
+  },
+  {
+   "id": "module25",
+   "number": 25,
+   "phase": "phase6",
+   "title": "Finding and running the project",
+   "concepts": "Project lifecycle, data requirements, team roles, build versus buy, vendor selection, return on investment, pilots",
+   "mathRefresher": "Expected value, payback period",
+   "simulation": "Place use cases on value versus feasibility and watch the shortlist form",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Scoring use cases",
+    "Build, buy and vendor selection",
+    "From pilot to production"
+   ]
+  },
+  {
+   "id": "module26",
+   "number": 26,
+   "phase": "phase6",
+   "title": "Risk, governance and safety",
+   "concepts": "Security, privacy, intellectual property, regulation, bias, audit trails, alignment",
+   "mathRefresher": "Risk as likelihood times impact",
+   "simulation": "Slide likelihood and impact for each risk and watch the risk map and controls change",
+   "plannedLessons": 3,
+   "plannedTitles": [
+    "Security and privacy",
+    "Regulation and intellectual property",
+    "Bias, audits and alignment"
+   ]
+  },
+  {
+   "id": "module27",
+   "number": 27,
+   "phase": "phase6",
+   "title": "The CTO pitch",
+   "concepts": "Reference architectures, cost model, rollout roadmap, success metrics, change management",
+   "mathRefresher": "Simple cost and savings arithmetic",
+   "simulation": "Build a one-screen pitch and watch the cost and value case update",
+   "plannedLessons": 4,
+   "plannedTitles": [
+    "Reference architectures",
+    "The cost and value model",
+    "Roadmap, metrics and hard questions",
+    "Field case: pitch AI to a biotech CTO"
    ]
   }
  ]
