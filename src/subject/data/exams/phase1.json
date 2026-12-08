@@ -2,192 +2,136 @@
  "id": "phase1-exam",
  "phase": "phase1",
  "passMark": 0.8,
- "minutes": 8,
+ "minutes": 10,
  "questions": [
   {
    "id": "p1-x1",
-   "type": "drill",
    "module": "module01",
-   "prompt": "A ball is launched at 20 m/s, 45° above level ground ($g = 10$ m/s²). What is its range?",
-   "answer": 40,
-   "unit": "m",
-   "shortcut": "$R = v^2 \\sin 2\\theta / g = 400 \\times 1 / 10 = 40$ m. At 45° the range is as large as it gets for a given speed.",
-   "sanity": {
-    "kind": "limit",
-    "ask": "Check θ = 90°: what range does your formula give?",
-    "answer": "Zero, since $\\sin 180^\\circ = 0$. A ball thrown straight up lands where it started."
-   },
+   "type": "drill",
+   "prompt": "An embedding has entries $(2, 3, 6)$. How long is it?",
+   "answer": 7,
+   "shortcut": "$\\sqrt{4 + 9 + 36} = \\sqrt{49} = 7$.",
    "plan": {
-    "find": "The range.",
+    "find": "The length of a three-entry vector.",
     "known": [
-     "$v = 20$ m/s",
-     "$\\theta = 45^\\circ$",
-     "$g = 10$ m/s²"
+     "$(2, 3, 6)$"
     ],
     "pick": [
      {
-      "eq": "eq-range",
+      "eq": "eq-length",
       "use": true,
-      "why": "Range from the two launch components."
+      "why": "One squared term per entry."
      },
      {
-      "eq": "eq-components",
-      "use": true,
-      "why": "Splits the launch speed into $v_x$ and $v_y$."
-     },
-     {
-      "eq": "eq-max-height",
+      "eq": "eq-cosine",
       "use": false,
-      "why": "Height is not asked, and the range does not need it."
+      "why": "There is only one vector."
+     },
+     {
+      "eq": "eq-scale",
+      "use": false,
+      "why": "Nothing is stretched."
      }
     ],
     "strategy": [
-     "Split the launch: $v_x = v\\cos\\theta$, $v_y = v\\sin\\theta$.",
-     "Put them in $R = 2v_xv_y/g$ and simplify to $v^2\\sin 2\\theta/g$.",
-     "$\\sin 90^\\circ = 1$, so $R = 400/10$."
+     "Square and add: 49.",
+     "Square root."
     ],
     "derive": {
-     "prompt": "Derive the range on level ground in terms of the launch speed $v$ and angle $\\theta$.",
+     "prompt": "In two dimensions the length is Pythagoras on two sides. How does the rule grow to three entries?",
      "choices": [
-      "$R = \\dfrac{v^2 \\sin 2\\theta}{g}$",
-      "$R = \\dfrac{v^2 \\sin\\theta}{g}$",
-      "$R = \\dfrac{2v^2\\cos\\theta}{g}$",
-      "$R = \\dfrac{v \\sin 2\\theta}{g}$"
+      "$\\sqrt{v_1^2 + v_2^2 + v_3^2}$",
+      "$v_1 + v_2 + v_3$",
+      "$\\sqrt{v_1^2 + v_2^2} + v_3$"
      ],
      "answer": 0,
      "steps": [
-      "R = \\frac{2 v_x v_y}{g}, \\quad v_x = v\\cos\\theta,\\; v_y = v\\sin\\theta",
-      "R = \\frac{2v^2 \\sin\\theta\\cos\\theta}{g}",
-      "2\\sin\\theta\\cos\\theta = \\sin 2\\theta \\;\\Rightarrow\\; R = \\frac{v^2 \\sin 2\\theta}{g}"
+      "d^2 = v_1^2 + v_2^2 \\text{ (the flat diagonal)}",
+      "|\\vec v|^2 = d^2 + v_3^2 = v_1^2 + v_2^2 + v_3^2"
      ],
-     "result": "R = \\frac{v^2 \\sin 2\\theta}{g}",
-     "explanation": "Substitute the components, then use the double-angle identity. The $v\\sin 2\\theta/g$ choice fails units: it comes out in seconds."
+     "result": "|\\vec v| = \\sqrt{v_1^2 + v_2^2 + v_3^2}",
+     "explanation": "Pythagoras twice: once on the floor, then once more up the third direction, which is at a right angle to the floor."
     }
    }
   },
   {
    "id": "p1-x2",
-   "type": "drill",
    "module": "module01",
-   "prompt": "A car braking at 5 m/s² stops from 20 m/s. What is its stopping distance?",
-   "answer": 40,
-   "unit": "m",
-   "shortcut": "$\\Delta x = v_0^2/(2|a|) = 400/10 = 40$ m. Check: it stops in 4 s at an average speed of 10 m/s.",
+   "type": "drill",
+   "prompt": "What is the cosine similarity of $(0, 3)$ and $(4, 3)$?",
+   "answer": 0.6,
+   "shortcut": "$\\dfrac{0 + 9}{3 \\times 5} = \\dfrac{9}{15} = 0.6$.",
    "sanity": {
     "kind": "scaling",
-    "ask": "Double the starting speed. How does the stopping distance change?",
-    "answer": "It grows 4 times, to 160 m. Stopping distance goes as $v_0^2$, which is why speed matters so much on the highway."
+    "ask": "Replace $(0, 3)$ with $(0, 30)$. What is the similarity now?",
+    "answer": "Still 0.6. Length cancels in cosine similarity."
    },
    "plan": {
-    "find": "The stopping distance.",
+    "find": "The cosine similarity.",
     "known": [
-     "$v_0 = 20$ m/s",
-     "Final speed: 0",
-     "Braking: $a = -5$ m/s²"
+     "$(0, 3)$ and $(4, 3)$"
     ],
     "pick": [
      {
-      "eq": "eq-accel",
+      "eq": "eq-cosine",
       "use": true,
-      "why": "Gives the stopping time, or lets you eliminate time altogether."
+      "why": "This is the score asked for."
      },
      {
-      "eq": "eq-const-accel",
+      "eq": "eq-dot",
       "use": true,
-      "why": "Turns that time into a distance."
+      "why": "Top of the fraction."
      },
      {
-      "eq": "eq-area",
-      "use": "alt",
-      "why": "Another route: the area of the triangle under $v(t)$."
+      "eq": "eq-length",
+      "use": true,
+      "why": "Bottom of the fraction."
      },
      {
-      "eq": "eq-components",
+      "eq": "eq-scale",
       "use": false,
-      "why": "Straight-line motion, so there is nothing to resolve."
+      "why": "Neither is a scaled copy of the other."
      }
     ],
     "strategy": [
-     "Eliminate $t$ to get $v^2 = v_0^2 + 2a\\,\\Delta x$.",
-     "Set $v = 0$: $\\Delta x = v_0^2/(2|a|)$.",
-     "$400/10$."
+     "Dot product: 9.",
+     "Lengths 3 and 5.",
+     "Divide."
     ],
     "derive": {
-     "prompt": "Eliminate the time from the constant-acceleration equations. Which relation do you get?",
+     "prompt": "Solve $\\vec a \\cdot \\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta$ for $\\cos\\theta$.",
      "choices": [
-      "$v^2 = v_0^2 + 2a\\,\\Delta x$",
-      "$v^2 = v_0^2 + a\\,\\Delta x$",
-      "$v = v_0 + 2a\\,\\Delta x$",
-      "$v^2 = v_0^2 + 2a\\,t$"
+      "$\\dfrac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}$",
+      "$\\dfrac{|\\vec a|}{|\\vec b|}$",
+      "$\\vec a \\cdot \\vec b \\,|\\vec a|\\,|\\vec b|$"
      ],
      "answer": 0,
      "steps": [
-      "t = \\frac{v - v_0}{a}",
-      "\\Delta x = \\frac{v_0 + v}{2}\\,t = \\frac{(v + v_0)(v - v_0)}{2a}",
-      "v^2 = v_0^2 + 2a\\,\\Delta x"
+      "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}"
      ],
-     "result": "v^2 = v_0^2 + 2a\\,\\Delta x",
-     "explanation": "Get $t$ from the velocity equation and put it into average speed times time. The $2a\\,t$ choice fails units: it is a speed, while $v^2$ is a speed squared."
+     "result": "\\cos\\theta = \\frac{\\vec a \\cdot \\vec b}{|\\vec a|\\,|\\vec b|}",
+     "explanation": "Divide both sides by the product of the lengths."
     }
    }
   },
   {
    "id": "p1-x3",
-   "type": "drill",
    "module": "module01",
-   "prompt": "A boat points straight across an 80 m wide river and moves at 4 m/s through the water, while the current carries it downstream at 3 m/s. How long does the crossing take?",
-   "answer": 20,
-   "unit": "s",
-   "shortcut": "The current is perpendicular to the crossing, so it cannot speed it up or slow it down: 80/4 = 20 s, landing 60 m downstream.",
-   "plan": {
-    "find": "The crossing time.",
-    "known": [
-     "Velocity across: 4 m/s",
-     "Current downstream: 3 m/s",
-     "Width: 80 m"
-    ],
-    "pick": [
-     {
-      "eq": "eq-vector-add",
-      "use": true,
-      "why": "The boat's velocity over the ground is its own velocity plus the current's."
-     },
-     {
-      "eq": "eq-velocity",
-      "use": true,
-      "why": "Time from distance and speed, using only the across component."
-     },
-     {
-      "eq": "eq-magnitude",
-      "use": false,
-      "why": "The 5 m/s ground speed is real, but only the across component carries the boat over the 80 m."
-     }
-    ],
-    "strategy": [
-     "Only the across component matters for crossing: 4 m/s.",
-     "$t = 80/4$.",
-     "The current changes where the boat lands (60 m downstream), not when."
-    ]
-   }
-  },
-  {
-   "id": "p1-x4",
    "type": "puzzle",
    "kind": "limiting-case",
-   "module": "module01",
-   "limit": "t \\to 0",
-   "prompt": "In $\\Delta x = v_0 t + \\tfrac{1}{2}at^2$, which term wins for very short times?",
+   "limit": "\\theta \\to 180^\\circ",
+   "prompt": "Two review vectors point in exactly opposite directions. What is their dot product's sign and their cosine similarity?",
    "choices": [
-    "The $v_0 t$ term: over a short window the motion looks steady",
-    "The $\\tfrac{1}{2}at^2$ term",
-    "Both terms are equal",
-    "The displacement grows without limit"
+    "Negative dot product, cosine minus 1",
+    "Zero dot product, cosine 0",
+    "Positive dot product, cosine 1",
+    "It depends only on their lengths"
    ],
    "answer": 0,
-   "explanation": "For small $t$, $t^2$ shrinks much faster than $t$, so over a short enough window any smooth motion looks like steady velocity. That is why the slope of $x(t)$ is the velocity at an instant.",
+   "explanation": "At $180^\\circ$, $\\cos\\theta = -1$, so the dot product is minus the product of the lengths. In sentiment terms the two reviews disagree as much as possible.",
    "equations": [
-    "eq-const-accel",
-    "eq-velocity"
+    "eq-dot-angle",
+    "eq-cosine"
    ]
   }
  ]

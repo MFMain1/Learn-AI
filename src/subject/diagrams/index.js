@@ -6,14 +6,10 @@
 import * as D from './shapes.jsx'
 
 export const DIAGRAMS = {
-  slope: D.Slope,
-  ramp: D.Ramp,
-  area: D.Area,
-  trapezoid: D.Trapezoid,
-  pythagoras: D.Pythagoras,
-  components: D.Components,
-  'tip-to-tail': D.TipToTail,
-  projectile: D.Projectile,
-  range: D.Range,
-  apex: D.Apex,
+  'vector-list': D.VectorList,
+  'vector-length': D.VectorLength,
+  'vector-scale': D.VectorScale,
+  'dot-product': D.DotProduct,
+  'dot-angle': D.DotAngle,
+  'cosine-similarity': D.CosineSimilarity,
 }
