@@ -1,0 +1,1132 @@
+{
+ "id": "module02",
+ "number": 2,
+ "phase": "phase1",
+ "title": "Matrices that move space",
+ "subtitle": "A layer of a neural network is a matrix times a vector plus a bias, and stacking layers needs a bend",
+ "prerequisites": [
+  "module01"
+ ],
+ "equations": [
+  {
+   "id": "eq-matvec-cols",
+   "lesson": "m02-l1",
+   "name": "Matrix times vector, by columns",
+   "tex": "M\\vec v = v_1\\,\\vec c_1 + v_2\\,\\vec c_2",
+   "meaning": "The columns are where the axis arrows land; the output mixes them in the amounts the input says.",
+   "diagram": "matrix-columns"
+  },
+  {
+   "id": "eq-matvec-rows",
+   "lesson": "m02-l1",
+   "name": "Matrix times vector, by rows",
+   "tex": "(M\\vec v)_i = \\text{row}_i \\cdot \\vec v",
+   "meaning": "Each output entry is one row of the matrix dotted with the input vector.",
+   "diagram": "matrix-rows"
+  },
+  {
+   "id": "eq-layer",
+   "lesson": "m02-l2",
+   "name": "One layer of a network",
+   "tex": "\\vec y = W\\vec x + \\vec b",
+   "meaning": "Weights mix the inputs into each output, then a bias shifts each output up or down.",
+   "diagram": "layer"
+  },
+  {
+   "id": "eq-params",
+   "lesson": "m02-l2",
+   "name": "Parameters in a layer",
+   "tex": "\\text{parameters} = n_{\\text{out}} \\times n_{\\text{in}} + n_{\\text{out}}",
+   "meaning": "One weight for every input and output pair, plus one bias per output.",
+   "diagram": "param-count"
+  },
+  {
+   "id": "eq-compose",
+   "lesson": "m02-l3",
+   "name": "Stacking two matrices",
+   "tex": "N(M\\vec x) = (NM)\\,\\vec x",
+   "meaning": "Doing M and then N is one matrix, the product NM, applied once.",
+   "diagram": "compose"
+  },
+  {
+   "id": "eq-collapse",
+   "lesson": "m02-l3",
+   "name": "Two linear layers collapse into one",
+   "tex": "W_2(W_1\\vec x + \\vec b_1) + \\vec b_2 = (W_2W_1)\\,\\vec x + (W_2\\vec b_1 + \\vec b_2)",
+   "meaning": "Without a bend between them, two layers equal one layer with weights W2W1 and a combined bias.",
+   "diagram": "collapse",
+   "derivedIn": "m02-l3-d1"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "m02-l1",
+   "title": "A matrix is a machine that moves arrows",
+   "summary": "Matrix times vector by columns and by rows, the grid picture",
+   "minutes": 5,
+   "hook": {
+    "image": "Every time you ask a chatbot a question, your words pass through thousands of grids of numbers, one after another. Each grid takes in a list of numbers and hands out a new list. Nobody wrote the rules inside those grids, yet together they turn your question into an answer.",
+    "wonder": "A grid of numbers sounds like a spreadsheet, not a thinking machine. How can multiplying by a table move meaning around? The secret is that a grid does one very regular thing to space: it moves every arrow by the same rule.",
+    "relational": "The numbers inside each grid were set by training on enormous amounts of text. The grid itself has no idea what words are; it only knows how to move arrows, and training chose the moves."
+   },
+   "steps": [
+    {
+     "id": "m02-l1-i1",
+     "type": "intuition",
+     "title": "Two arrows decide everything",
+     "doing": "Drag the blue and pink tips. They show where the matrix sends the sideways and upward unit arrows. Watch the whole green grid and the yellow output arrow follow.",
+     "sim": {
+      "type": "matrix-transform",
+      "params": {
+       "m": [
+        [
+         2,
+         1
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "v": [
+        1,
+        2
+       ]
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Once you choose where the two unit arrows land, every other arrow is decided: grid lines stay straight, stay evenly spaced and the corner stays put. The yellow output is one blue step plus two pink steps, because the input was one sideways and two up."
+     },
+     "toy": "Take $M = \\begin{pmatrix} 2 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $\\vec v = (1, 2)$. One copy of the first column $(2, 0)$ plus two copies of the second $(1, 1)$ gives $(4, 2)$.",
+     "what": "A matrix is a grid of numbers. Multiplying it by a vector gives a new vector: $M\\vec v = v_1\\,\\vec c_1 + v_2\\,\\vec c_2$, where $\\vec c_1$ and $\\vec c_2$ are the columns. Row by row, each output entry is a row dotted with $\\vec v$.",
+     "measures": "Where any input arrow ends up after one regular reshaping of space: stretched, rotated, sheared or flipped.",
+     "why": "Every layer of a neural network starts with exactly this operation. Large language models are mostly matrix times vector, repeated billions of times per answer.",
+     "everyday": "Photo editing apps rotate, stretch and skew images with 2 by 2 and 3 by 3 matrices. The same math, with far bigger grids, runs inside every AI model.",
+     "equation": "M\\vec v = v_1\\,\\vec c_1 + v_2\\,\\vec c_2, \\qquad (M\\vec v)_i = \\text{row}_i \\cdot \\vec v",
+     "equationNote": "Two readings of the same product. Columns: mix the landed axis arrows. Rows: one dot product per output.",
+     "names": [
+      {
+       "term": "matrix",
+       "plain": "a grid of numbers that moves arrows by one fixed rule"
+      },
+      {
+       "term": "linear",
+       "plain": "keeps grid lines straight and evenly spaced with the origin fixed"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Make the matrix the identity, $\\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$. What happens to every arrow?",
+       "answer": "Nothing. The unit arrows stay where they were, so every arrow stays put. The identity is the matrix version of multiplying by 1."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Double the input vector. What happens to the output?",
+       "answer": "It doubles: $M(2\\vec v) = 2\\,M\\vec v$. Matrices respect scaling, which is part of what linear means."
+      }
+     ]
+    },
+    {
+     "id": "m02-l1-d1",
+     "type": "drill",
+     "prompt": "Work out $\\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$. What is the top entry of the output?",
+     "answer": 4,
+     "shortcut": "Top row dotted with the input: $2 \\times 1 + 1 \\times 2 = 4$. The bottom entry is $0 + 6 = 6$.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "What is the top entry for the input $(10, 20)$?",
+      "answer": "40. Ten times the input gives ten times the output."
+     },
+     "plan": {
+      "find": "The top entry of the output vector.",
+      "known": [
+       "Matrix rows $(2, 1)$ and $(0, 3)$",
+       "Input $(1, 2)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-matvec-rows",
+        "use": true,
+        "why": "Each output entry is one row dotted with the input; the top entry uses the top row."
+       },
+       {
+        "eq": "eq-matvec-cols",
+        "use": "alt",
+        "why": "Another route: $1 \\times (2, 0) + 2 \\times (1, 3) = (4, 6)$, then read the top."
+       },
+       {
+        "eq": "eq-length",
+        "use": false,
+        "why": "No length is asked for."
+       }
+      ],
+      "strategy": [
+       "Take the top row, (2, 1).",
+       "Dot it with the input (1, 2)."
+      ],
+      "numbers": [
+       {
+        "ask": "First pair of the dot product: $2 \\times 1$.",
+        "answer": 2,
+        "line": "$2 \\times 1 = 2$",
+        "move": "matrix-vector",
+        "hint": "Top row's first number times the input's first number.",
+        "setup": "$2 \\times 1$",
+        "why": "Then add the second pair, 1 times 2."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l1-p1",
+     "type": "puzzle",
+     "kind": "vector-builder",
+     "prompt": "Drag the columns to build the matrix that doubles every arrow, so $(1, 2)$ lands on $(2, 4)$.",
+     "hint": "Doubling sends the sideways unit arrow to (2, 0) and the upward one to (0, 2).",
+     "sim": {
+      "type": "matrix-transform",
+      "params": {
+       "m": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "v": [
+        1,
+        2
+       ]
+      }
+     },
+     "goal": {
+      "key": "mv",
+      "target": [
+       2,
+       4
+      ],
+      "answerText": "$\\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$, or any matrix that sends $(1, 2)$ to $(2, 4)$"
+     },
+     "explanation": "With columns $(2, 0)$ and $(0, 2)$ every arrow doubles. Other matrices also send this one input to $(2, 4)$, which is why a single example never pins down a matrix: training needs many examples.",
+     "equations": [
+      "eq-matvec-cols"
+     ]
+    },
+    {
+     "id": "m02-l1-d2",
+     "type": "drill",
+     "prompt": "A matrix has columns $\\vec c_1 = (1, 3)$ and $\\vec c_2 = (2, -1)$. Where does it send $(2, 1)$? Give the second entry.",
+     "answer": 5,
+     "shortcut": "$2 \\times (1, 3) + 1 \\times (2, -1) = (2, 6) + (2, -1) = (4, 5)$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Where does it send $(0, 0)$?",
+      "answer": "To $(0, 0)$. Zero copies of each column is the zero arrow: a matrix always keeps the origin fixed."
+     },
+     "plan": {
+      "find": "The second entry of the output.",
+      "known": [
+       "Columns $(1, 3)$ and $(2, -1)$",
+       "Input $(2, 1)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-matvec-cols",
+        "use": true,
+        "why": "The columns are given, so mix them: two of the first plus one of the second."
+       },
+       {
+        "eq": "eq-matvec-rows",
+        "use": "alt",
+        "why": "The bottom row is $(3, -1)$; dotted with $(2, 1)$ it gives $6 - 1$."
+       },
+       {
+        "eq": "eq-dot-angle",
+        "use": false,
+        "why": "No angles are involved."
+       }
+      ],
+      "strategy": [
+       "Two copies of the first column.",
+       "Add one copy of the second column.",
+       "Read the second entry."
+      ],
+      "numbers": [
+       {
+        "ask": "Second entry of $2 \\times (1, 3)$.",
+        "answer": 6,
+        "line": "$2 \\times (1, 3) = (2, 6)$",
+        "move": "matrix-vector",
+        "hint": "Double the 3.",
+        "setup": "$2 \\times 3$",
+        "why": "Then add the second entry of the second column, which is minus 1."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l1-d3",
+     "type": "drill",
+     "prompt": "Inside a language model, a matrix takes a 4,096-entry vector in and gives a 4,096-entry vector out. How many dot products does one multiplication take?",
+     "choices": [
+      "4,096: one per output entry",
+      "1",
+      "2",
+      "8,192"
+     ],
+     "answer": 0,
+     "shortcut": "One dot product per output entry, each with 4,096 multiplies. That is about 16.8 million multiplies for one vector through one matrix, which is why AI runs on chips built for this.",
+     "equations": [
+      "eq-matvec-rows"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Why only the columns matter",
+      "body": [
+       "Any input is a mix of the unit arrows: $(3, 2)$ is three sideways steps plus two upward ones. A linear map has to respect that mix, so the output is three copies of wherever the sideways arrow went plus two copies of wherever the upward arrow went. Storing those landing spots, the columns, stores the whole map.",
+       "The row reading is the same arithmetic grouped differently. Computers usually use rows, because each output entry is an independent dot product that can run in parallel."
+      ]
+     },
+     {
+      "title": "Matrices in a language model",
+      "body": [
+       "A model like the ones behind modern chatbots holds billions of numbers, almost all of them entries of matrices. Each word piece becomes a vector, and that vector is pushed through matrix after matrix on its way to a prediction.",
+       "The 2 by 2 picture you dragged is the same idea in miniature. In thousands of dimensions you cannot draw the grid, yet it still stays straight and evenly spaced."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Essence of Linear Algebra",
+      "where": "Chapter 3: Linear transformations and matrices",
+      "why": "The grid picture of a matrix, built from where the unit arrows land.",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra"
+     },
+     {
+      "source": "Mathematics for Machine Learning (Deisenroth, Faisal and Ong)",
+      "where": "Chapter 2, Section 2.2: Matrices and Section 2.7: Linear Mappings",
+      "why": "Matrix times vector defined precisely, and why every linear map is a matrix.",
+      "url": "https://mml-book.github.io/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m02-l2",
+   "title": "Weights and bias: one layer of a network",
+   "summary": "A layer as Wx + b, what weights and biases do, counting parameters",
+   "minutes": 5,
+   "hook": {
+    "image": "News stories about AI quote parameter counts in the billions as if they were horsepower. Those parameters are not mysterious: almost all of them are the weights and biases of layers like the one in this lesson.",
+    "wonder": "If a model is just a stack of matrices, where does the learning live? Every weight is a dial, and training turns billions of dials a tiny bit at a time. The model's knowledge is nothing more than where those dials ended up.",
+    "relational": "A weight only means something together with the data it was trained on. The same architecture trained on medical records and on song lyrics ends up with completely different dial settings."
+   },
+   "steps": [
+    {
+     "id": "m02-l2-i1",
+     "type": "intuition",
+     "title": "Weights stretch, bias slides",
+     "doing": "Drag the blue and pink column tips to change the weights. Then drag the yellow dot at the moved origin to change the bias, and watch the whole grid slide.",
+     "sim": {
+      "type": "matrix-transform",
+      "params": {
+       "m": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "bias": [
+        1,
+        1
+       ],
+       "v": [
+        2,
+        1
+       ],
+       "names": {
+        "m": "W"
+       }
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The weights reshape the grid around its center. The bias then slides the whole reshaped grid without turning or stretching it, so even an all-zero input can produce a nonzero output."
+     },
+     "toy": "A tiny spam filter scores an email with inputs $x_1$ = number of links and $x_2$ = number of exclamation marks: $y = 2x_1 + 1x_2 - 3$. An email with 1 link and 2 exclamation marks scores $2 + 2 - 3 = 1$.",
+     "what": "A layer computes $\\vec y = W\\vec x + \\vec b$: a weight matrix $W$ times the input, plus a bias vector $\\vec b$. Each output is a weighted sum of all inputs plus its own bias.",
+     "measures": "How strongly each input pushes each output up or down (the weights), and each output's baseline before any input arrives (the bias).",
+     "why": "This is the building block of every neural network. Weights and biases are the parameters training adjusts; counting them tells you a model's size, memory and cost.",
+     "everyday": "A credit score is a simple version of this: points for each factor, weighted by importance, plus a starting baseline. A neural network layer does the same with learned weights and many outputs at once.",
+     "equation": "\\vec y = W\\vec x + \\vec b, \\qquad \\text{parameters} = n_{\\text{out}}\\,n_{\\text{in}} + n_{\\text{out}}",
+     "equationNote": "$W$ has one row per output and one column per input. The bias adds one number per output.",
+     "names": [
+      {
+       "term": "weight",
+       "plain": "a learned number saying how much one input pushes one output"
+      },
+      {
+       "term": "bias",
+       "plain": "a learned baseline added to an output"
+      },
+      {
+       "term": "parameter",
+       "plain": "any number training is allowed to change"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Set every weight to zero. What does the layer output for any input?",
+       "answer": "Just the bias. With no weights, the input has no effect, and every input gives the same answer."
+      },
+      {
+       "kind": "scaling",
+       "ask": "A layer goes from 10 inputs to 1,000 inputs with the same 10 outputs. Roughly how much do its parameters grow?",
+       "answer": "About 100 times. The weight count is inputs times outputs, so 100 times the inputs gives 100 times the weights; the 10 biases barely matter."
+      }
+     ]
+    },
+    {
+     "id": "m02-l2-d1",
+     "type": "drill",
+     "prompt": "A layer has $W = \\begin{pmatrix} 1 & 2 \\\\ 3 & 0 \\end{pmatrix}$, $\\vec b = (1, -2)$ and input $\\vec x = (2, 1)$. What is the second output?",
+     "answer": 4,
+     "shortcut": "Second row: $3 \\times 2 + 0 \\times 1 = 6$, then add its bias: $6 - 2 = 4$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "What is the second output for the input $(0, 0)$?",
+      "answer": "Minus 2, just the bias. The bias is what the layer says when the input is silent."
+     },
+     "plan": {
+      "find": "The second output of the layer.",
+      "known": [
+       "$W$ rows $(1, 2)$ and $(3, 0)$",
+       "$\\vec b = (1, -2)$",
+       "$\\vec x = (2, 1)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-layer",
+        "use": true,
+        "why": "Weights times input, plus bias."
+       },
+       {
+        "eq": "eq-matvec-rows",
+        "use": true,
+        "why": "The second output uses the second row dotted with the input."
+       },
+       {
+        "eq": "eq-params",
+        "use": false,
+        "why": "That counts parameters; it does not compute an output."
+       }
+      ],
+      "strategy": [
+       "Dot the second row with the input.",
+       "Add the second bias."
+      ],
+      "numbers": [
+       {
+        "ask": "Second row dotted with the input: $3 \\times 2 + 0 \\times 1$.",
+        "answer": 6,
+        "line": "$3 \\times 2 + 0 = 6$",
+        "move": "matrix-vector",
+        "hint": "The 0 removes the second input.",
+        "setup": "$6 + 0$",
+        "why": "Now add the bias of minus 2."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l2-d2",
+     "type": "drill",
+     "prompt": "A layer takes 100 inputs and gives 10 outputs. How many parameters does it have?",
+     "answer": 1010,
+     "shortcut": "$10 \\times 100 = 1000$ weights plus 10 biases: 1,010.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Double both the inputs and the outputs, to 200 in and 20 out. About how many parameters now?",
+      "answer": "About 4,000 (4,020 exactly). Doubling both sides quadruples the weights, which is why wide models get expensive fast."
+     },
+     "plan": {
+      "find": "The number of learned numbers in the layer.",
+      "known": [
+       "100 inputs",
+       "10 outputs"
+      ],
+      "pick": [
+       {
+        "eq": "eq-params",
+        "use": true,
+        "why": "One weight per input and output pair, plus one bias per output."
+       },
+       {
+        "eq": "eq-layer",
+        "use": false,
+        "why": "That computes an output, which is not asked for."
+       },
+       {
+        "eq": "eq-matvec-rows",
+        "use": false,
+        "why": "No product is being computed."
+       }
+      ],
+      "strategy": [
+       "Weights: outputs times inputs.",
+       "Add one bias per output."
+      ],
+      "numbers": [
+       {
+        "ask": "Weights: $10 \\times 100$.",
+        "answer": 1000,
+        "line": "$10 \\times 100 = 1000$ weights",
+        "move": "powers-of-ten",
+        "hint": "Ten hundreds.",
+        "setup": "$10 \\times 100$",
+        "why": "Each of the 10 outputs has its own weight for each of the 100 inputs."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l2-p1",
+     "type": "puzzle",
+     "kind": "vector-builder",
+     "prompt": "Drag the yellow bias dot so the input $(2, 1)$ comes out at $(3, 3)$. The weights are locked at the identity.",
+     "hint": "The identity leaves (2, 1) alone, so the bias has to supply the rest.",
+     "sim": {
+      "type": "matrix-transform",
+      "params": {
+       "m": [
+        [
+         1,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "bias": [
+        0,
+        0
+       ],
+       "v": [
+        2,
+        1
+       ],
+       "lockCols": true,
+       "names": {
+        "m": "W"
+       }
+      }
+     },
+     "goal": {
+      "key": "mv",
+      "target": [
+       3,
+       3
+      ],
+      "answerText": "$\\vec b = (1, 2)$"
+     },
+     "explanation": "$W\\vec x = (2, 1)$, so the bias must be $(3, 3) - (2, 1) = (1, 2)$. The bias moves every output by the same amount.",
+     "equations": [
+      "eq-layer"
+     ]
+    },
+    {
+     "id": "m02-l2-d3",
+     "type": "drill",
+     "prompt": "A model card says 7 billion parameters, stored as 2 bytes each. About how much memory do the weights need?",
+     "choices": [
+      "About 14 GB",
+      "About 7 GB",
+      "About 3.5 GB",
+      "About 140 GB"
+     ],
+     "answer": 0,
+     "shortcut": "7 billion times 2 bytes is 14 billion bytes, about 14 GB. Phase 5 shows how storing each number in fewer bytes shrinks this.",
+     "equations": [
+      "eq-params"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "One neuron is one row",
+      "body": [
+       "Each row of $W$ plus its bias is one artificial neuron: it takes a weighted vote of the inputs and adds a baseline. A layer with 10 outputs is 10 neurons reading the same inputs side by side, which is exactly what one matrix times vector computes.",
+       "Module 5 looks at a single neuron in depth, including the bend that comes after the weighted sum."
+      ]
+     },
+     {
+      "title": "Why parameter counts matter in business",
+      "body": [
+       "Parameter count drives memory, which drives which chips and how many of them a model needs, which drives cost per answer. A 70 billion parameter model at 2 bytes each needs about 140 GB just for its weights, more than one typical data center chip holds.",
+       "When a vendor quotes a model size, multiplying by bytes per number gives a first estimate of the hardware it needs. Phase 5 builds this into a full cost model."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Neural Networks",
+      "where": "Chapter 1: But what is a neural network?",
+      "why": "Weights, biases and layers drawn out, ending with a layer written as a matrix times a vector plus a bias.",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+     },
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 6: Deep Feedforward Networks, introduction and Section 6.1",
+      "why": "Layers as weights plus biases in the standard notation of the field.",
+      "url": "https://www.deeplearningbook.org/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m02-l3",
+   "title": "Stacking layers: why two linear layers make one",
+   "summary": "Matrix products as composition, collapse of linear layers, why networks need a bend",
+   "minutes": 5,
+   "hook": {
+    "image": "Early neural network researchers stacked layer after layer and found the deep stacks could learn no more than a single layer. Doubling the size of the machine bought nothing. The reason fits in one line of algebra, and the fix is the reason modern networks work at all.",
+    "wonder": "More layers should mean more power, the way more gears make a more capable machine. Yet a hundred matrices in a row can be squashed into one. Depth only pays off once something between the layers bends the grid.",
+    "relational": "Whether depth helps depends on what sits between the layers, not on how many there are. Module 6 adds the bend; this lesson shows why it is needed."
+   },
+   "steps": [
+    {
+     "id": "m02-l3-i1",
+     "type": "intuition",
+     "title": "Two moves make one move",
+     "doing": "Drag the dashed blue and pink tips to change the first matrix. A second matrix, which doubles everything sideways, is applied after it. The green grid shows the combined result.",
+     "sim": {
+      "type": "matrix-transform",
+      "params": {
+       "m": [
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ]
+       ],
+       "then": [
+        [
+         2,
+         0
+        ],
+        [
+         0,
+         1
+        ]
+       ],
+       "v": [
+        1,
+        1
+       ],
+       "names": {
+        "m": "M",
+        "then": "N"
+       }
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "However you set the first matrix, the combined grid is still straight, evenly spaced and fixed at the origin. Two linear moves in a row are one linear move, so they can always be replaced by a single matrix."
+     },
+     "toy": "If $M$ shears and $N$ doubles sideways, the input $(1, 1)$ goes to $M(1, 1) = (1, 2)$ and then to $N(1, 2) = (2, 2)$. The single matrix $NM$ sends $(1, 1)$ straight to $(2, 2)$.",
+     "what": "Applying $M$ and then $N$ is the same as applying the product matrix $NM$ once: $N(M\\vec x) = (NM)\\vec x$. Each column of $NM$ is $N$ applied to a column of $M$.",
+     "measures": "What a stack of linear layers can do in total, as one matrix.",
+     "why": "It proves that stacking linear layers adds no power. Networks need a nonlinear step between layers, which is what makes deep learning deep.",
+     "everyday": "Two discounts in a row, 20 percent off then 10 percent off, are one discount of 28 percent. Linear steps always combine into one step of the same kind.",
+     "equation": "N(M\\vec x) = (NM)\\,\\vec x, \\qquad W_2(W_1\\vec x + \\vec b_1) + \\vec b_2 = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)",
+     "equationNote": "The second formula is the same collapse with biases included: still one weight matrix and one bias.",
+     "names": [
+      {
+       "term": "composition",
+       "plain": "doing one transformation and then another"
+      },
+      {
+       "term": "nonlinearity",
+       "plain": "a step that bends the grid, so layers can no longer be squashed into one"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Make the second matrix the identity. What is the combined matrix?",
+       "answer": "Just $M$. Doing nothing after $M$ leaves $M$, as $IM = M$."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Stack 100 linear layers. How many single layers can they be replaced by?",
+       "answer": "One. Every pair collapses, so the whole stack collapses. Depth without a bend is wasted compute."
+      }
+     ]
+    },
+    {
+     "id": "m02-l3-d1",
+     "type": "drill",
+     "prompt": "Two linear layers: $h = 2x + 1$, then $y = 3h - 4$. Collapse them into one layer $y = wx + c$. What is $c$?",
+     "answer": -1,
+     "shortcut": "$y = 3(2x + 1) - 4 = 6x + 3 - 4 = 6x - 1$, so $w = 6$ and $c = -1$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Check at $x = 0$: run both layers. Do you get $c$?",
+      "answer": "$h = 1$, then $y = 3 - 4 = -1$. The combined bias is what the stack outputs for a zero input."
+     },
+     "plan": {
+      "find": "The bias of the single equivalent layer.",
+      "known": [
+       "Layer 1: $h = 2x + 1$",
+       "Layer 2: $y = 3h - 4$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-layer",
+        "use": true,
+        "why": "Each layer is weights times input plus bias; substitute one into the other."
+       },
+       {
+        "eq": "eq-compose",
+        "use": "alt",
+        "why": "The weight part combines as the product of the weights, 6, but the bias needs the full substitution."
+       },
+       {
+        "eq": "eq-params",
+        "use": false,
+        "why": "Counting parameters does not combine layers."
+       }
+      ],
+      "strategy": [
+       "Substitute the first layer into the second.",
+       "Expand and collect the constant terms."
+      ],
+      "derive": {
+       "prompt": "Collapse $\\vec h = W_1\\vec x + \\vec b_1$ followed by $\\vec y = W_2\\vec h + \\vec b_2$ into a single layer. Which is it?",
+       "choices": [
+        "$\\vec y = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)$",
+        "$\\vec y = (W_2W_1)\\vec x + (\\vec b_1 + \\vec b_2)$",
+        "$\\vec y = (W_1 + W_2)\\vec x + \\vec b_2$",
+        "$\\vec y = W_2W_1\\,(\\vec x + \\vec b_1 + \\vec b_2)$"
+       ],
+       "answer": 0,
+       "steps": [
+        "\\vec y = W_2(W_1\\vec x + \\vec b_1) + \\vec b_2",
+        "\\vec y = W_2W_1\\vec x + W_2\\vec b_1 + \\vec b_2",
+        "\\vec y = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)"
+       ],
+       "result": "\\vec y = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)",
+       "explanation": "The first bias passes through the second weights, so it becomes $W_2\\vec b_1$. Adding the biases directly forgets that step; the limit check at $\\vec x = 0$ catches it.",
+       "start": "\\vec h = W_1\\vec x + \\vec b_1, \\quad \\vec y = W_2\\vec h + \\vec b_2",
+       "goal": "\\vec y = W\\vec x + \\vec b",
+       "moves": [
+        {
+         "ask": "Replace $\\vec h$ in the second layer with what the first layer gives.",
+         "choices": [
+          "$\\vec y = W_2(W_1\\vec x + \\vec b_1) + \\vec b_2$",
+          "$\\vec y = W_2W_1\\vec x + \\vec b_2$",
+          "$\\vec y = W_1(W_2\\vec x + \\vec b_2) + \\vec b_1$"
+         ],
+         "answer": 0,
+         "line": "\\vec y = W_2(W_1\\vec x + \\vec b_1) + \\vec b_2",
+         "move": "substitute",
+         "hint": "Wherever $\\vec h$ appears, write $W_1\\vec x + \\vec b_1$ in brackets.",
+         "why": "The second layer reads exactly what the first layer wrote."
+        },
+        {
+         "ask": "Multiply $W_2$ into the bracket.",
+         "choices": [
+          "$\\vec y = W_2W_1\\vec x + W_2\\vec b_1 + \\vec b_2$",
+          "$\\vec y = W_2W_1\\vec x + \\vec b_1 + \\vec b_2$",
+          "$\\vec y = W_2W_1\\vec x\\,\\vec b_1 + \\vec b_2$"
+         ],
+         "answer": 0,
+         "line": "\\vec y = W_2W_1\\vec x + W_2\\vec b_1 + \\vec b_2",
+         "move": "expand",
+         "hint": "A matrix times a sum is the sum of the matrix times each part.",
+         "why": "Matrices distribute over addition, so both $W_1\\vec x$ and $\\vec b_1$ get multiplied by $W_2$."
+        },
+        {
+         "ask": "Group into one weight matrix times the input, plus one constant bias.",
+         "choices": [
+          "$\\vec y = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)$",
+          "$\\vec y = (W_2W_1 + W_2)\\vec x + \\vec b_2$",
+          "$\\vec y = W_2(W_1 + \\vec b_1)\\vec x$"
+         ],
+         "answer": 0,
+         "line": "\\vec y = (W_2W_1)\\vec x + (W_2\\vec b_1 + \\vec b_2)",
+         "move": "factor-out",
+         "hint": "Collect what multiplies $\\vec x$, then everything that does not.",
+         "why": "That is the shape of a single layer: one matrix, one bias."
+        }
+       ]
+      },
+      "numbers": [
+       {
+        "ask": "Expand $3(2x + 1)$: what is the constant term?",
+        "answer": 3,
+        "line": "$3(2x + 1) = 6x + 3$",
+        "move": "expand",
+        "hint": "$3 \\times 1$.",
+        "setup": "$3 \\times 1$",
+        "why": "The first layer's bias, passed through the second layer's weight. Now add the second bias, minus 4."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l3-d2",
+     "type": "drill",
+     "prompt": "$M$ doubles every arrow and $N$ triples every arrow. Applying $M$ then $N$, how much longer does an arrow get?",
+     "answer": 6,
+     "shortcut": "$NM = 3 \\times 2 = 6$ times the identity. Scalings combine by multiplying.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Ten layers in a row, each doubling every arrow. How much longer does an arrow get?",
+      "answer": "$2^{10} = 1024$ times. Repeated layers multiply, which is why deep networks need care to keep numbers from blowing up or shrinking away."
+     },
+     "plan": {
+      "find": "The combined stretch factor.",
+      "known": [
+       "M doubles",
+       "N triples"
+      ],
+      "pick": [
+       {
+        "eq": "eq-compose",
+        "use": true,
+        "why": "Doing M then N is the single matrix NM."
+       },
+       {
+        "eq": "eq-scale",
+        "use": true,
+        "why": "Each matrix just scales arrows, so the factors multiply."
+       },
+       {
+        "eq": "eq-params",
+        "use": false,
+        "why": "Nothing is being counted."
+       }
+      ],
+      "strategy": [
+       "Double, then triple.",
+       "Multiply the factors."
+      ],
+      "numbers": [
+       {
+        "ask": "After $M$, a length 1 arrow has length:",
+        "answer": 2,
+        "line": "$|M\\vec v| = 2$",
+        "move": "ratio",
+        "hint": "M doubles.",
+        "setup": "$2 \\times 1$",
+        "why": "Then N triples that."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m02-l3-p1",
+     "type": "puzzle",
+     "kind": "concept",
+     "prompt": "An engineer stacks 50 linear layers with nothing between them and finds the model learns no better than a single layer. Why?",
+     "choices": [
+      "The 50 layers collapse into one equivalent layer",
+      "50 layers is too few",
+      "The biases cancel out",
+      "Training needs more data"
+     ],
+     "answer": 0,
+     "explanation": "Linear layers compose into one linear layer, so 50 of them can only represent what one can. A nonlinear step between layers, such as ReLU in Module 6, stops the collapse.",
+     "equations": [
+      "eq-collapse",
+      "eq-compose"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Matrix multiplication is composition",
+      "body": [
+       "The rule for multiplying matrices, rows of the left times columns of the right, can look arbitrary. It is not. It is exactly the bookkeeping for doing one transformation after another: each column of $NM$ is $N$ applied to the matching column of $M$.",
+       "That also explains why order matters. Rotating then stretching is generally not the same as stretching then rotating, so $NM$ and $MN$ usually differ."
+      ]
+     },
+     {
+      "title": "The case for a bend",
+      "body": [
+       "If layers only ever combined linearly, the whole field could stop at one layer. The breakthrough was inserting a simple nonlinear function after each layer. It is so simple (ReLU just replaces negatives with zero) that it seems too small to matter, yet it breaks the collapse and lets each layer fold space.",
+       "Minsky and Papert's 1969 book Perceptrons showed what single layers cannot do; Module 5 meets that wall, and Module 6 breaks through it."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "3Blue1Brown, Essence of Linear Algebra",
+      "where": "Chapter 4: Matrix multiplication as composition",
+      "why": "Why the product of two matrices is the same as doing one transformation after the other.",
+      "url": "https://www.3blue1brown.com/topics/linear-algebra"
+     },
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 6, Section 6.1: Example: Learning XOR",
+      "why": "Shows a linear model failing and a nonlinear hidden layer succeeding on the same small problem.",
+      "url": "https://www.deeplearningbook.org/"
+     }
+    ]
+   }
+  }
+ ],
+ "exam": {
+  "passMark": 0.8,
+  "minutes": 12,
+  "questions": [
+   {
+    "id": "m02-x1",
+    "type": "drill",
+    "prompt": "What is the bottom entry of $\\begin{pmatrix} 1 & 2 \\\\ 4 & -1 \\end{pmatrix}\\begin{pmatrix} 3 \\\\ 2 \\end{pmatrix}$?",
+    "answer": 10,
+    "shortcut": "Bottom row dotted with the input: $12 - 2 = 10$.",
+    "plan": {
+     "find": "The bottom output entry.",
+     "known": [
+      "Rows $(1, 2)$ and $(4, -1)$",
+      "Input $(3, 2)$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-matvec-rows",
+       "use": true,
+       "why": "Bottom row dot input."
+      },
+      {
+       "eq": "eq-matvec-cols",
+       "use": "alt",
+       "why": "$3 \\times (1, 4) + 2 \\times (2, -1)$, then read the bottom."
+      },
+      {
+       "eq": "eq-params",
+       "use": false,
+       "why": "Nothing to count."
+      }
+     ],
+     "strategy": [
+      "$4 \\times 3 = 12$.",
+      "Add $-1 \\times 2$."
+     ]
+    }
+   },
+   {
+    "id": "m02-x2",
+    "type": "drill",
+    "prompt": "A layer maps 512 inputs to 4 outputs. How many parameters does it have?",
+    "answer": 2052,
+    "shortcut": "$4 \\times 512 = 2048$ weights plus 4 biases.",
+    "plan": {
+     "find": "Weights plus biases.",
+     "known": [
+      "512 inputs",
+      "4 outputs"
+     ],
+     "pick": [
+      {
+       "eq": "eq-params",
+       "use": true,
+       "why": "Outputs times inputs, plus outputs."
+      },
+      {
+       "eq": "eq-layer",
+       "use": false,
+       "why": "No output is computed."
+      },
+      {
+       "eq": "eq-compose",
+       "use": false,
+       "why": "Only one layer."
+      }
+     ],
+     "strategy": [
+      "$4 \\times 512 = 2048$.",
+      "Add 4 biases."
+     ]
+    }
+   },
+   {
+    "id": "m02-x3",
+    "type": "drill",
+    "prompt": "Collapse $h = 4x - 2$ followed by $y = \\tfrac{1}{2}h + 5$ into $y = wx + c$. What is $c$?",
+    "answer": 4,
+    "shortcut": "$y = \\tfrac{1}{2}(4x - 2) + 5 = 2x - 1 + 5 = 2x + 4$.",
+    "sanity": {
+     "kind": "limit",
+     "ask": "Run both layers at $x = 0$.",
+     "answer": "$h = -2$, $y = -1 + 5 = 4$, which is $c$."
+    },
+    "plan": {
+     "find": "The combined bias.",
+     "known": [
+      "$h = 4x - 2$",
+      "$y = \\tfrac{1}{2}h + 5$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-collapse",
+       "use": true,
+       "why": "Combined bias is $W_2 b_1 + b_2$."
+      },
+      {
+       "eq": "eq-compose",
+       "use": false,
+       "why": "That gives only the weight, 2."
+      },
+      {
+       "eq": "eq-params",
+       "use": false,
+       "why": "Nothing to count."
+      }
+     ],
+     "strategy": [
+      "Substitute.",
+      "Collect constants."
+     ],
+     "derive": {
+      "prompt": "Which single layer equals $h = W_1x + b_1$ followed by $y = W_2h + b_2$?",
+      "choices": [
+       "$y = W_2W_1x + (W_2b_1 + b_2)$",
+       "$y = W_2W_1x + (b_1 + b_2)$",
+       "$y = (W_1 + W_2)x + b_2$"
+      ],
+      "answer": 0,
+      "steps": [
+       "y = W_2(W_1x + b_1) + b_2",
+       "y = W_2W_1x + W_2b_1 + b_2"
+      ],
+      "result": "y = W_2W_1x + (W_2b_1 + b_2)",
+      "explanation": "Substitute and expand: the first bias is multiplied by the second weight."
+     }
+    }
+   },
+   {
+    "id": "m02-x4",
+    "type": "drill",
+    "prompt": "$M$ sends $(1, 0)$ to $(2, 1)$ and $(0, 1)$ to $(0, 3)$. Where does it send $(1, 1)$? Give the second entry.",
+    "answer": 4,
+    "shortcut": "$(2, 1) + (0, 3) = (2, 4)$.",
+    "plan": {
+     "find": "The second entry of the image of (1, 1).",
+     "known": [
+      "Columns (2, 1) and (0, 3)"
+     ],
+     "pick": [
+      {
+       "eq": "eq-matvec-cols",
+       "use": true,
+       "why": "One copy of each column."
+      },
+      {
+       "eq": "eq-matvec-rows",
+       "use": "alt",
+       "why": "Bottom row (1, 3) dotted with (1, 1)."
+      },
+      {
+       "eq": "eq-length",
+       "use": false,
+       "why": "No length asked."
+      }
+     ],
+     "strategy": [
+      "Add the two columns.",
+      "Read the second entry."
+     ],
+     "derive": {
+      "prompt": "Why does $M(1, 1)$ equal the sum of the two columns?",
+      "choices": [
+       "$(1, 1) = (1, 0) + (0, 1)$, and a matrix keeps sums: $M(\\vec a + \\vec b) = M\\vec a + M\\vec b$",
+       "Because every matrix is symmetric",
+       "Because the columns have equal length"
+      ],
+      "answer": 0,
+      "steps": [
+       "M(1, 1) = M\\big((1, 0) + (0, 1)\\big)",
+       "= M(1, 0) + M(0, 1) = \\vec c_1 + \\vec c_2"
+      ],
+      "result": "M(1,1) = \\vec c_1 + \\vec c_2",
+      "explanation": "Linearity: a matrix respects addition, so the image of a sum is the sum of the images."
+     }
+    }
+   },
+   {
+    "id": "m02-x5",
+    "type": "puzzle",
+    "kind": "limiting-case",
+    "limit": "W \\to 0",
+    "prompt": "Every weight in a layer is zero and the bias is (1, 2). What does the layer output for the input (5, 7)?",
+    "choices": [
+     "(1, 2)",
+     "(5, 7)",
+     "(6, 9)",
+     "(0, 0)"
+    ],
+    "answer": 0,
+    "explanation": "Zero weights ignore the input, so only the bias remains. The same holds for every input.",
+    "equations": [
+     "eq-layer"
+    ]
+   },
+   {
+    "id": "m02-x6",
+    "type": "puzzle",
+    "kind": "scaling",
+    "prompt": "A layer's input and output widths both grow 10 times. About how many times more weights does it have?",
+    "choices": [
+     "100 times",
+     "10 times",
+     "20 times",
+     "1,000 times"
+    ],
+    "answer": 0,
+    "explanation": "Weights are inputs times outputs: 10 times 10 is 100 times. This square law is why widening a model is expensive.",
+    "equations": [
+     "eq-params"
+    ]
+   }
+  ]
+ }
+}

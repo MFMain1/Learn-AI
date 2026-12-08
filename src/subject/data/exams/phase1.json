@@ -133,6 +133,267 @@
     "eq-dot-angle",
     "eq-cosine"
    ]
+  },
+  {
+   "id": "p1-x4",
+   "module": "module02",
+   "type": "drill",
+   "prompt": "A matrix has columns $(2, 1)$ and $(0, 3)$. Multiply it by $\\vec v = (1, 2)$. What is the second entry of the result?",
+   "answer": 7,
+   "shortcut": "$1\\,(2, 1) + 2\\,(0, 3) = (2, 7)$, so the second entry is 7.",
+   "plan": {
+    "find": "The second entry of $M\\vec v$.",
+    "known": [
+     "Columns $(2, 1)$ and $(0, 3)$",
+     "$\\vec v = (1, 2)$"
+    ],
+    "pick": [
+     {
+      "eq": "eq-matvec-cols",
+      "use": true,
+      "why": "Mix the columns with weights 1 and 2."
+     },
+     {
+      "eq": "eq-matvec-rows",
+      "use": "alt",
+      "why": "Row 2 is $(1, 3)$; dot it with $(1, 2)$."
+     },
+     {
+      "eq": "eq-params",
+      "use": false,
+      "why": "Nothing is being counted."
+     }
+    ],
+    "strategy": [
+     "Take 1 of column one and 2 of column two.",
+     "Add: $(2, 7)$."
+    ]
+   }
+  },
+  {
+   "id": "p1-x5",
+   "module": "module02",
+   "type": "drill",
+   "prompt": "A layer takes 4 inputs and gives 3 outputs. How many parameters does it have, counting biases?",
+   "answer": 15,
+   "shortcut": "$3 \\times 4 = 12$ weights plus 3 biases.",
+   "plan": {
+    "find": "The parameter count.",
+    "known": [
+     "$n_{\\text{in}} = 4$",
+     "$n_{\\text{out}} = 3$"
+    ],
+    "pick": [
+     {
+      "eq": "eq-params",
+      "use": true,
+      "why": "One weight per input and output pair, one bias per output."
+     },
+     {
+      "eq": "eq-layer",
+      "use": true,
+      "why": "Shows where $W$ and $\\vec b$ sit."
+     },
+     {
+      "eq": "eq-compose",
+      "use": false,
+      "why": "Only one layer."
+     }
+    ],
+    "strategy": [
+     "$W$ is 3 by 4: 12 weights.",
+     "Add 3 biases."
+    ]
+   }
+  },
+  {
+   "id": "p1-x6",
+   "module": "module02",
+   "type": "puzzle",
+   "kind": "concept",
+   "prompt": "Someone stacks 10 linear layers with no activation between them. What can the stack compute?",
+   "choices": [
+    "Nothing more than one linear layer could",
+    "Ten times more patterns than one layer",
+    "Any curve at all, given enough layers",
+    "Only straight lines through the origin"
+   ],
+   "answer": 0,
+   "explanation": "Each pair collapses: $W_2(W_1\\vec x + \\vec b_1) + \\vec b_2$ is one matrix times $\\vec x$ plus one bias. Repeat nine times and the whole stack is a single layer. Depth only pays off with a bend between layers.",
+   "equations": [
+    "eq-collapse",
+    "eq-compose"
+   ]
+  },
+  {
+   "id": "p1-x7",
+   "module": "module03",
+   "type": "drill",
+   "prompt": "A model's errors on four points are $1, -1, 3, -3$. What is the mean squared error?",
+   "answer": 5,
+   "shortcut": "$(1 + 1 + 9 + 9) / 4 = 20 / 4 = 5$.",
+   "plan": {
+    "find": "The mean squared error.",
+    "known": [
+     "Errors $1, -1, 3, -3$"
+    ],
+    "pick": [
+     {
+      "eq": "eq-mse",
+      "use": true,
+      "why": "Square each error, then average."
+     },
+     {
+      "eq": "eq-model",
+      "use": false,
+      "why": "The errors are given already."
+     },
+     {
+      "eq": "eq-step",
+      "use": false,
+      "why": "No training step asked."
+     }
+    ],
+    "strategy": [
+     "Squares: 1, 1, 9, 9.",
+     "Sum 20, divide by 4."
+    ]
+   }
+  },
+  {
+   "id": "p1-x8",
+   "module": "module03",
+   "type": "drill",
+   "prompt": "The loss is $L = (w - 3)^2$ and $w = 5$. Take one gradient descent step with learning rate $\\eta = 0.25$. What is the new $w$?",
+   "answer": 4,
+   "shortcut": "Slope $2(5 - 3) = 4$; $5 - 0.25 \\times 4 = 4$.",
+   "plan": {
+    "find": "The new weight after one step.",
+    "known": [
+     "$L = (w - 3)^2$",
+     "$w = 5$",
+     "$\\eta = 0.25$"
+    ],
+    "pick": [
+     {
+      "eq": "eq-bowl-slope",
+      "use": true,
+      "why": "Gives the slope at $w = 5$."
+     },
+     {
+      "eq": "eq-step",
+      "use": true,
+      "why": "Turns the slope into a move."
+     },
+     {
+      "eq": "eq-mse",
+      "use": false,
+      "why": "The loss is already written out."
+     }
+    ],
+    "strategy": [
+     "Slope: 4.",
+     "Step: $5 - 1 = 4$."
+    ]
+   },
+   "sanity": {
+    "kind": "limit",
+    "ask": "What does the step do at $w = 3$?",
+    "answer": "Nothing. The slope is 0 at the bottom of the bowl, so the step is 0."
+   }
+  },
+  {
+   "id": "p1-x9",
+   "module": "module03",
+   "type": "puzzle",
+   "kind": "limiting-case",
+   "prompt": "On the bowl $L = (w - 3)^2$, the learning rate is turned up far too high. What happens to $w$?",
+   "choices": [
+    "It jumps past the bottom each step and can swing further away",
+    "It reaches the bottom in one step every time",
+    "It stops moving",
+    "It slides smoothly to the bottom, only faster"
+   ],
+   "answer": 0,
+   "explanation": "The step is $\\eta$ times the slope. With $\\eta$ large the jump overshoots the bottom by more than it started away, so each step lands further up the other side.",
+   "equations": [
+    "eq-step",
+    "eq-bowl-slope"
+   ],
+   "limit": "\\eta \\to \\text{large}"
+  },
+  {
+   "id": "p1-x10",
+   "module": "module04",
+   "type": "drill",
+   "prompt": "Three options have $e^{z}$ values 1, 1 and 2. What is the probability of the last one?",
+   "answer": 0.5,
+   "shortcut": "$\\tfrac{2}{4} = 0.5$.",
+   "plan": {
+    "find": "The last probability.",
+    "known": [
+     "$e^{z}$: 1, 1, 2"
+    ],
+    "pick": [
+     {
+      "eq": "eq-softmax",
+      "use": true,
+      "why": "Value over total."
+     },
+     {
+      "eq": "eq-ce",
+      "use": false,
+      "why": "No loss asked."
+     },
+     {
+      "eq": "eq-temperature",
+      "use": false,
+      "why": "Plain softmax."
+     }
+    ],
+    "strategy": [
+     "Total 4.",
+     "2 over 4."
+    ]
+   }
+  },
+  {
+   "id": "p1-x11",
+   "module": "module04",
+   "type": "puzzle",
+   "kind": "limiting-case",
+   "prompt": "Scores are $(3, 2, 1)$. What happens to the probabilities as the temperature goes toward 0?",
+   "choices": [
+    "All the probability moves onto the top score",
+    "They all become equal",
+    "They stay the same",
+    "The lowest score wins"
+   ],
+   "answer": 0,
+   "explanation": "Dividing by a tiny $T$ stretches the gaps between scores, so the top score's $e^{z/T}$ dwarfs the rest. At the other extreme, a huge $T$ flattens everything to equal.",
+   "equations": [
+    "eq-temperature"
+   ],
+   "limit": "T \\to 0"
+  },
+  {
+   "id": "p1-x12",
+   "module": "module04",
+   "type": "puzzle",
+   "kind": "concept",
+   "prompt": "Field case. A new deviation report is embedded and compared to every past report. Its best cosine match is only 0.2, far below the usual matches. What should the system do?",
+   "choices": [
+    "Flag it as unlike anything on file and route it to quality staff",
+    "Copy the root cause of the 0.2 match",
+    "Delete it as noise",
+    "Raise the temperature until one category wins"
+   ],
+   "answer": 0,
+   "explanation": "A low best score means no past report points the same way, so this may be a new kind of event. The search is a helper; quality staff still investigate and decide.",
+   "equations": [
+    "eq-cosine",
+    "eq-pipeline"
+   ]
   }
  ]
 }

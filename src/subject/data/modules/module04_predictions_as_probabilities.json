@@ -1,0 +1,1525 @@
+{
+ "id": "module04",
+ "number": 4,
+ "phase": "phase1",
+ "title": "Predictions as probabilities",
+ "subtitle": "Softmax turns scores into probabilities, temperature reshapes them, cross-entropy grades them, and a field case puts Phase 1 to work",
+ "prerequisites": [
+  "module03"
+ ],
+ "equations": [
+  {
+   "id": "eq-softmax",
+   "lesson": "m04-l1",
+   "name": "Softmax",
+   "tex": "p_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}",
+   "meaning": "Exponentiate every score, then divide by the total: positive probabilities that add to 1.",
+   "diagram": "softmax"
+  },
+  {
+   "id": "eq-shift",
+   "lesson": "m04-l1",
+   "name": "Shifting scores changes nothing",
+   "tex": "\\text{softmax}(z_1 + c, \\dots, z_n + c) = \\text{softmax}(z_1, \\dots, z_n)",
+   "meaning": "Only differences between scores matter; adding the same amount to all of them cancels.",
+   "diagram": "shift",
+   "derivedIn": "m04-l1-d2"
+  },
+  {
+   "id": "eq-temperature",
+   "lesson": "m04-l2",
+   "name": "Softmax with temperature",
+   "tex": "p_i = \\frac{e^{z_i / T}}{\\sum_j e^{z_j / T}}",
+   "meaning": "Divide scores by T first: low T sharpens toward the top choice, high T flattens toward even odds.",
+   "diagram": "temperature"
+  },
+  {
+   "id": "eq-ce",
+   "lesson": "m04-l3",
+   "name": "Cross-entropy loss",
+   "tex": "L = -\\log_2 p_{\\text{correct}}",
+   "meaning": "The surprise, in bits, of the probability given to the right answer: 0 if certain and right.",
+   "diagram": "cross-entropy"
+  },
+  {
+   "id": "eq-bits",
+   "lesson": "m04-l3",
+   "name": "Each halving costs one bit",
+   "tex": "-\\log_2 \\frac{1}{2^k} = k",
+   "meaning": "A probability of one half costs 1 bit, one quarter 2 bits, one eighth 3 bits.",
+   "diagram": "surprise"
+  },
+  {
+   "id": "eq-pipeline",
+   "lesson": "m04-l4",
+   "name": "Embed, score, softmax",
+   "tex": "\\vec p = \\text{softmax}(W\\vec e + \\vec b)",
+   "meaning": "An embedding goes through one layer to get a score per category, then softmax turns scores into probabilities.",
+   "diagram": "pipeline"
+  }
+ ],
+ "lessons": [
+  {
+   "id": "m04-l1",
+   "title": "Softmax: turning scores into probabilities",
+   "summary": "Exponentiate and normalize, why only differences matter",
+   "minutes": 5,
+   "hook": {
+    "image": "Your phone's keyboard offers three next words above the keys, and it is usually right about which one you want. Behind those three buttons sits a probability for every word in its vocabulary. The model never outputs probabilities directly; it outputs raw scores, and one small formula turns them into odds.",
+    "wonder": "Raw scores can be negative, can be huge, and do not add up to anything. Probabilities must be positive and add to exactly 1. How do you turn one into the other without losing which option the model likes best?",
+    "relational": "The scores come from the model's final layer and were trained on what people actually typed next. The softmax formula itself is fixed; everything the model knows lives in the scores."
+   },
+   "steps": [
+    {
+     "id": "m04-l1-i1",
+     "type": "intuition",
+     "title": "Scores in, shares out",
+     "doing": "Drag the tops of the score bars on the left. Watch the probability bars on the right, and the total at the top. Raise all three scores by the same amount and see what changes.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        2,
+        1,
+        0
+       ],
+       "labels": [
+        "the",
+        "a",
+        "my"
+       ]
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The highest score always gets the biggest share, and a gap of one point turns into a big ratio. The probabilities always total 1, and sliding every score up together leaves every probability exactly where it was."
+     },
+     "toy": "If $e^{z}$ for three words comes out as 1, 1 and 2, the total is 4, so the probabilities are $\\tfrac{1}{4}$, $\\tfrac{1}{4}$ and $\\tfrac{1}{2}$.",
+     "what": "Softmax turns scores $z_i$ into probabilities $p_i = e^{z_i} / \\sum_j e^{z_j}$. Exponentiating makes every value positive; dividing by the total makes them add to 1.",
+     "measures": "How much of the model's belief goes to each option.",
+     "why": "Every classifier and every language model ends with softmax: it is how a network says what it thinks and how sure it is.",
+     "everyday": "Spam filters, photo tagging and the next-word suggestions on your keyboard all end in a softmax over their options.",
+     "equation": "p_i = \\frac{e^{z_i}}{\\sum_j e^{z_j}}",
+     "equationNote": "Adding the same $c$ to every score multiplies the top and the bottom by $e^c$, which cancels. Only gaps between scores matter.",
+     "names": [
+      {
+       "term": "softmax",
+       "plain": "exponentiate the scores and divide by their total"
+      },
+      {
+       "term": "logit",
+       "plain": "a raw score before softmax"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "All scores are equal. What does softmax give?",
+       "answer": "Equal probabilities: with 3 options, one third each. No reason to prefer any."
+      },
+      {
+       "kind": "scaling",
+       "ask": "One score climbs far above the others. What happens to its probability?",
+       "answer": "It approaches 1 and the rest approach 0, but never reach it exactly; exponentials are always positive."
+      }
+     ]
+    },
+    {
+     "id": "m04-l1-d1",
+     "type": "drill",
+     "prompt": "For three options, $e^{z}$ comes out as 1, 1 and 2. What is the probability of the third option?",
+     "answer": 0.5,
+     "shortcut": "Total $1 + 1 + 2 = 4$; the third gets $\\tfrac{2}{4} = \\tfrac{1}{2}$.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "If every $e^{z}$ value doubled, to 2, 2 and 4, what would the third probability be?",
+      "answer": "Still $\\tfrac{1}{2}$. Top and bottom double together."
+     },
+     "plan": {
+      "find": "The third probability.",
+      "known": [
+       "$e^{z}$ values 1, 1, 2"
+      ],
+      "pick": [
+       {
+        "eq": "eq-softmax",
+        "use": true,
+        "why": "Each value divided by the total."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "No misses are being scored."
+       },
+       {
+        "eq": "eq-cosine",
+        "use": false,
+        "why": "Nothing is being compared by direction."
+       }
+      ],
+      "strategy": [
+       "Add the values.",
+       "Divide the third by the total."
+      ],
+      "numbers": [
+       {
+        "ask": "Total of the values: 1 + 1 + 2.",
+        "answer": 4,
+        "line": "$\\sum_j e^{z_j} = 4$",
+        "move": "fractions",
+        "hint": "Add them up.",
+        "setup": "$1 + 1 + 2$",
+        "why": "The total is the bottom of every probability."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l1-d2",
+     "type": "drill",
+     "prompt": "A model's three scores give $e^{z}$ values 2, 1 and 1, so the first option has probability 0.5. Every score is raised by 3. What is the first option's probability now?",
+     "answer": 0.5,
+     "shortcut": "Adding the same amount to every score changes nothing. Only the gaps matter.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Raise every score by a million. Does anything change?",
+      "answer": "No, mathematically. Computers actually subtract the largest score before exponentiating, using this exact fact, so the numbers never overflow."
+     },
+     "plan": {
+      "find": "The first probability after the shift.",
+      "known": [
+       "$e^{z}$ values 2, 1, 1",
+       "Every score raised by 3"
+      ],
+      "pick": [
+       {
+        "eq": "eq-softmax",
+        "use": true,
+        "why": "The formula the shift goes through."
+       },
+       {
+        "eq": "eq-scale",
+        "use": false,
+        "why": "Scores are shifted, not multiplied."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "Not a loss question."
+       }
+      ],
+      "strategy": [
+       "Each $e^{z_i + 3} = e^3\\,e^{z_i}$.",
+       "The $e^3$ cancels top and bottom."
+      ],
+      "derive": {
+       "prompt": "Show what happens to $p_1$ when every score $z_i$ becomes $z_i + c$.",
+       "choices": [
+        "$p_1$ is unchanged",
+        "$p_1$ is multiplied by $e^c$",
+        "$p_1$ increases by $c$",
+        "$p_1$ is divided by $c$"
+       ],
+       "answer": 0,
+       "steps": [
+        "\\frac{e^{z_1 + c}}{\\sum_j e^{z_j + c}} = \\frac{e^c\\,e^{z_1}}{\\sum_j e^c\\,e^{z_j}}",
+        "= \\frac{e^c\\,e^{z_1}}{e^c \\sum_j e^{z_j}} = \\frac{e^{z_1}}{\\sum_j e^{z_j}}"
+       ],
+       "result": "\\text{softmax}(\\vec z + c) = \\text{softmax}(\\vec z)",
+       "explanation": "The factor $e^c$ appears in every term, on top and bottom, and cancels. Multiplying the scores is different: that changes the gaps, which is what temperature does next lesson.",
+       "start": "p_1 = \\frac{e^{z_1 + c}}{\\sum_j e^{z_j + c}}",
+       "goal": "p_1 = \\;?",
+       "moves": [
+        {
+         "ask": "Split each exponential: $e^{z + c}$ equals what?",
+         "choices": [
+          "$e^c\\,e^{z}$",
+          "$e^c + e^{z}$",
+          "$c\\,e^{z}$"
+         ],
+         "answer": 0,
+         "line": "p_1 = \\frac{e^c\\,e^{z_1}}{\\sum_j e^c\\,e^{z_j}}",
+         "move": "exp-rules",
+         "hint": "Adding in the exponent is multiplying outside.",
+         "why": "$e^{a + b} = e^a\\,e^b$."
+        },
+        {
+         "ask": "Pull $e^c$ out of the sum on the bottom.",
+         "choices": [
+          "$p_1 = \\dfrac{e^c\\,e^{z_1}}{e^c\\sum_j e^{z_j}}$",
+          "$p_1 = \\dfrac{e^{z_1}}{\\sum_j e^{z_j}} + e^c$",
+          "$p_1 = \\dfrac{e^c\\,e^{z_1}}{\\sum_j e^{z_j}}$"
+         ],
+         "answer": 0,
+         "line": "p_1 = \\frac{e^c\\,e^{z_1}}{e^c\\sum_j e^{z_j}}",
+         "move": "factor-out",
+         "hint": "Every term in the sum has the same factor $e^c$.",
+         "why": "A common factor of a sum comes out front."
+        },
+        {
+         "ask": "Cancel $e^c$ from top and bottom.",
+         "choices": [
+          "$p_1 = \\dfrac{e^{z_1}}{\\sum_j e^{z_j}}$",
+          "$p_1 = \\dfrac{e^{z_1}}{e^c\\sum_j e^{z_j}}$",
+          "$p_1 = e^{z_1 - c}$"
+         ],
+         "answer": 0,
+         "line": "p_1 = \\frac{e^{z_1}}{\\sum_j e^{z_j}}",
+         "move": "cancel-factor",
+         "hint": "$e^c$ is never zero, so it can cancel.",
+         "why": "Same factor top and bottom divides out, leaving the original probability."
+        }
+       ]
+      },
+      "numbers": [
+       {
+        "ask": "Before the shift, the first probability is $\\tfrac{2}{2 + 1 + 1}$. What is it?",
+        "answer": 0.5,
+        "line": "$p_1 = \\tfrac{2}{4} = \\tfrac{1}{2}$",
+        "move": "fractions",
+        "hint": "2 out of 4.",
+        "setup": "$\\tfrac{2}{4}$",
+        "why": "The derivation says the shift leaves this exactly as it is."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l1-p1",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "Drag the scores so that a is the most likely next word.",
+     "hint": "Raise the score for a above the score for the.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        2,
+        1,
+        0
+       ],
+       "labels": [
+        "the",
+        "a",
+        "my"
+       ]
+      }
+     },
+     "goal": {
+      "key": "top",
+      "target": 1,
+      "answerText": "any scores where a is highest"
+     },
+     "explanation": "Softmax keeps the order of the scores: the highest score always gets the highest probability. Training moves scores, and softmax follows.",
+     "equations": [
+      "eq-softmax"
+     ]
+    },
+    {
+     "id": "m04-l1-d3",
+     "type": "drill",
+     "prompt": "Why does softmax exponentiate the scores instead of dividing each score by the total directly?",
+     "choices": [
+      "Exponentials are always positive, even for negative scores",
+      "Exponentials make the arithmetic exact",
+      "It makes every probability equal",
+      "It removes the need for a total"
+     ],
+     "answer": 0,
+     "shortcut": "Raw scores can be negative or sum to zero, which breaks plain division. Exponentials are always positive, and they turn score gaps into ratios.",
+     "equations": [
+      "eq-softmax"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Gaps become ratios",
+      "body": [
+       "Because $e^{a}/e^{b} = e^{a - b}$, a score gap of 1 means about 2.7 times the probability, a gap of 2 about 7.4 times, and a gap of 3 about 20 times. Small changes in scores near the top make big changes in the probabilities.",
+       "This is why a language model can be very confident about one next word: its score only needs to sit a few points above the rest."
+      ]
+     },
+     {
+      "title": "Softmax in practice",
+      "body": [
+       "A language model's vocabulary has tens of thousands of word pieces, so its final softmax runs over that many scores at every step. Real implementations subtract the largest score first, using the shift rule, so that exponentials never overflow.",
+       "Andrej Karpathy's makemore lectures build a softmax over 27 letters by hand, which is a good next step after this lesson."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 6, Section 6.2.2.3: Softmax Units for Multinoulli Output Distributions",
+      "why": "Why softmax is the standard output for choosing among many options, and its numerically stable form.",
+      "url": "https://www.deeplearningbook.org/"
+     },
+     {
+      "source": "Andrej Karpathy, Neural Networks: Zero to Hero",
+      "where": "Lecture 2: The spelled-out intro to language modeling: building makemore",
+      "why": "Builds next-letter probabilities from counts and then from softmax, with the code shown line by line.",
+      "url": "https://karpathy.ai/zero-to-hero.html"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m04-l2",
+   "title": "Temperature: confident or creative",
+   "summary": "Dividing scores by T, the cold and hot limits, why chatbot answers vary",
+   "minutes": 5,
+   "hook": {
+    "image": "Ask a chatbot the same question twice and you can get two different answers. Developers can turn a setting called temperature down to make answers repeatable, or up to make them more varied. It is one division inside the softmax.",
+    "wonder": "The model's scores are the same both times, so where does the variety come from? The answer is picked by sampling from the probabilities, and temperature reshapes those probabilities before the pick.",
+    "relational": "Temperature is chosen by whoever deploys the model, not learned in training. The same trained model can be steady for a medical summary and playful for brainstorming."
+   },
+   "steps": [
+    {
+     "id": "m04-l2-i1",
+     "type": "intuition",
+     "title": "Turn the dial",
+     "doing": "Slide the temperature down to 0.25, then up to 4. Watch the probability bars sharpen into one spike and then flatten toward even.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        2,
+        1,
+        0
+       ],
+       "labels": [
+        "sunny",
+        "cloudy",
+        "rainy"
+       ],
+       "lockScores": true
+      },
+      "controls": [
+       {
+        "type": "slider",
+        "param": "T",
+        "label": "Temperature",
+        "min": 0.25,
+        "max": 4,
+        "step": 0.25
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Low temperature hands almost everything to the top choice. High temperature spreads the probability toward equal shares. The order never changes, only how lopsided it is."
+     },
+     "toy": "Scores 2 and 0 at $T = 2$ become 1 and 0 before exponentiating: the gap halves, so the odds even out.",
+     "what": "Temperature divides every score by $T$ before softmax: $p_i = e^{z_i/T} / \\sum_j e^{z_j/T}$. Low $T$ stretches the gaps; high $T$ shrinks them.",
+     "measures": "How much the model's choices concentrate on its favorite versus spread across alternatives.",
+     "why": "It is one of the main settings for any product built on a language model, trading repeatability against variety.",
+     "everyday": "Customer support bots usually run at low temperature for consistent answers; creative writing tools run higher.",
+     "equation": "p_i = \\frac{e^{z_i / T}}{\\sum_j e^{z_j / T}}",
+     "equationNote": "$T = 1$ is plain softmax. Dividing by $T$ is the same as multiplying the scores by $1/T$.",
+     "names": [
+      {
+       "term": "temperature",
+       "plain": "a dial that sharpens or flattens a softmax"
+      },
+      {
+       "term": "sampling",
+       "plain": "picking an option at random, weighted by its probability"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "What happens as $T \\to 0$?",
+       "answer": "All the probability goes to the top score, so the model always picks its favorite. This is called greedy decoding."
+      },
+      {
+       "kind": "scaling",
+       "ask": "What happens as $T$ grows very large?",
+       "answer": "Every score divided by a huge T is nearly 0, so the probabilities approach equal shares and the pick becomes almost random."
+      }
+     ]
+    },
+    {
+     "id": "m04-l2-d1",
+     "type": "drill",
+     "prompt": "At $T = 1$ two options have $e^{z}$ values 4 and 1. At $T = 2$ each value becomes its square root. What is the first option's probability at $T = 2$? (Fractions like 2/3 work on the keypad.)",
+     "answer": 0.67,
+     "tolerance": 0.01,
+     "shortcut": "Square roots give 2 and 1, so $\\tfrac{2}{3}$. At $T = 1$ it was $\\tfrac{4}{5}$: warmer means less lopsided.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "At $T = 1$, what was the first option's probability?",
+      "answer": "$\\tfrac{4}{5} = 0.8$. Doubling the temperature pulled it down toward one half."
+     },
+     "plan": {
+      "find": "The first probability at T = 2.",
+      "known": [
+       "$e^{z}$ values at $T = 1$: 4 and 1",
+       "At $T = 2$: square roots"
+      ],
+      "pick": [
+       {
+        "eq": "eq-temperature",
+        "use": true,
+        "why": "$e^{z/2} = \\sqrt{e^{z}}$, then normalize."
+       },
+       {
+        "eq": "eq-shift",
+        "use": false,
+        "why": "Scores are divided, not shifted."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "Not a loss question."
+       }
+      ],
+      "strategy": [
+       "Square roots: 2 and 1.",
+       "Divide by the total, 3."
+      ],
+      "numbers": [
+       {
+        "ask": "$\\sqrt{4}$",
+        "answer": 2,
+        "line": "$e^{z_1/2} = \\sqrt{4} = 2$",
+        "move": "exp-rules",
+        "hint": "What times itself is 4?",
+        "setup": "$\\sqrt{4}$",
+        "why": "The second value is the square root of 1, which is 1; total 3."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l2-p1",
+     "type": "puzzle",
+     "kind": "limiting-case",
+     "limit": "T \\to 0",
+     "prompt": "A team wants a model to give the same answer every time it sees the same input. Which temperature setting gets closest?",
+     "choices": [
+      "Temperature near 0",
+      "Temperature 1",
+      "Temperature 4",
+      "Temperature does not affect repeatability"
+     ],
+     "answer": 0,
+     "explanation": "Near zero, softmax puts essentially all probability on the top choice, so sampling always returns it. Real systems can still vary slightly because of how numbers are added in parallel on chips.",
+     "equations": [
+      "eq-temperature"
+     ]
+    },
+    {
+     "id": "m04-l2-d2",
+     "type": "drill",
+     "prompt": "Multiplying every score by 2 before a plain softmax is the same as using which temperature?",
+     "answer": 0.5,
+     "shortcut": "$z/T = 2z$ when $T = \\tfrac{1}{2}$. Scaling scores up is cooling down.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "Multiplying every score by 0 is which temperature, and what does it give?",
+      "answer": "Infinite temperature: every score becomes 0, so all options are equally likely."
+     },
+     "plan": {
+      "find": "The temperature equivalent to doubling the scores.",
+      "known": [
+       "Scores $2z$, plain softmax"
+      ],
+      "pick": [
+       {
+        "eq": "eq-temperature",
+        "use": true,
+        "why": "Compare $z/T$ with $2z$."
+       },
+       {
+        "eq": "eq-softmax",
+        "use": "alt",
+        "why": "Plain softmax is the T = 1 case."
+       },
+       {
+        "eq": "eq-shift",
+        "use": false,
+        "why": "This is multiplying, not adding."
+       }
+      ],
+      "strategy": [
+       "Set $z/T = 2z$.",
+       "Solve for T."
+      ],
+      "numbers": [
+       {
+        "ask": "From $\\tfrac{1}{T} = 2$, what is $T$? (1/2 works.)",
+        "answer": 0.5,
+        "line": "$T = \\tfrac{1}{2}$",
+        "move": "both-sides-multiply",
+        "hint": "Flip both sides.",
+        "setup": "$\\tfrac{1}{2}$",
+        "why": "Dividing by one half doubles."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l2-p2",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "Turn the temperature down until the top forecast has 90 percent or more of the probability.",
+     "hint": "Colder means more lopsided.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        2,
+        1,
+        0
+       ],
+       "labels": [
+        "sunny",
+        "cloudy",
+        "rainy"
+       ],
+       "lockScores": true,
+       "T": 2
+      },
+      "controls": [
+       {
+        "type": "slider",
+        "param": "T",
+        "label": "Temperature",
+        "min": 0.25,
+        "max": 4,
+        "step": 0.25
+       }
+      ]
+     },
+     "goal": {
+      "key": "pTop",
+      "target": 0.95,
+      "tol": 0.05,
+      "answerText": "$T = 0.5$ or lower"
+     },
+     "explanation": "At $T = 0.5$ the gaps double to 2 and 4, and sunny takes about 87 percent; at $T = 0.25$ it takes about 98 percent.",
+     "equations": [
+      "eq-temperature"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Temperature, top-k and top-p",
+      "body": [
+       "Products rarely use temperature alone. Top-k keeps only the k most likely options before sampling; top-p keeps the smallest set whose probabilities add to p. Both cut off the long tail of unlikely words that high temperature would otherwise let through.",
+       "Module 15 returns to sampling once the full language model is built."
+      ]
+     },
+     {
+      "title": "Why the name temperature",
+      "body": [
+       "The formula comes from statistical physics, where the Boltzmann distribution gives the chance of a state as an exponential of its energy divided by temperature. Cold systems sit in their lowest state; hot systems explore many.",
+       "The analogy is exact: a cold model sits on its top answer, a hot model explores."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 6, Section 6.2.2.3: Softmax Units for Multinoulli Output Distributions",
+      "why": "The softmax that temperature modifies, and how it saturates when scores spread apart.",
+      "url": "https://www.deeplearningbook.org/"
+     },
+     {
+      "source": "3Blue1Brown, Neural Networks",
+      "where": "Chapter 5: But what is a GPT? (the section on softmax and temperature)",
+      "why": "Shows temperature changing a language model's next-word distribution.",
+      "url": "https://www.3blue1brown.com/topics/neural-networks"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m04-l3",
+   "title": "Cross-entropy: the price of surprise",
+   "summary": "Loss for probabilities, bits, why log, the training objective of language models",
+   "minutes": 5,
+   "hook": {
+    "image": "Every large language model is trained on a single goal: give a high probability to the word that actually came next. Its report card is one number measured in bits of surprise. When engineers say a model got better, this is usually the number that went down.",
+    "wonder": "Squared error works for numbers, but how wrong is a model that gave the right word a 10 percent chance? Being right with low confidence should cost something, and being confidently wrong should cost a lot.",
+    "relational": "Which word counts as right comes from the training text. A model trained on legal contracts is surprised by slang; one trained on social media is surprised by legal Latin."
+   },
+   "steps": [
+    {
+     "id": "m04-l3-i1",
+     "type": "intuition",
+     "title": "Make the right answer likely",
+     "doing": "The right answer is A. Drag the score bars and watch the loss in bits. Push A's probability toward 1, then toward 0.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        0,
+        1,
+        1
+       ],
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correct": 0
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The loss falls to zero as the right answer's probability approaches 1, and shoots up as it approaches 0. Every time the right answer's probability halves, the loss grows by exactly one bit."
+     },
+     "toy": "Give the right answer probability $\\tfrac{1}{2}$: 1 bit. Give it $\\tfrac{1}{4}$: 2 bits. Give it $\\tfrac{1}{8}$: 3 bits.",
+     "what": "Cross-entropy loss is $L = -\\log_2 p_{\\text{correct}}$, in bits. It only looks at the probability given to the right answer. Machine learning code usually uses the natural log, which is the same curve measured in different units.",
+     "measures": "How surprised the model is by the truth. Averaged over a dataset, it measures how well the model's probabilities match reality.",
+     "why": "It is the training loss for nearly every classifier and every language model. Pretraining a chatbot is, at heart, lowering average cross-entropy on next words.",
+     "everyday": "A weather forecaster who says 90 percent chance of rain on a dry day should lose more credibility than one who said 50 percent. Cross-entropy scores forecasts exactly that way.",
+     "equation": "L = -\\log_2 p_{\\text{correct}}, \\qquad -\\log_2 \\tfrac{1}{2^k} = k",
+     "equationNote": "The minus sign makes the loss positive, since logs of probabilities are negative or zero.",
+     "names": [
+      {
+       "term": "cross-entropy",
+       "plain": "the average surprise, in bits, at the right answers"
+      },
+      {
+       "term": "bit",
+       "plain": "the surprise of a fair coin flip coming out as predicted"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "The model gives the right answer probability 1. What is the loss?",
+       "answer": "0 bits, since $\\log_2 1 = 0$. No surprise at all."
+      },
+      {
+       "kind": "scaling",
+       "ask": "The right answer's probability is halved. How does the loss change?",
+       "answer": "It goes up by exactly 1 bit, wherever it started."
+      }
+     ]
+    },
+    {
+     "id": "m04-l3-d1",
+     "type": "drill",
+     "prompt": "A model gives the right answer probability $\\tfrac{1}{4}$. What is its cross-entropy loss in bits?",
+     "answer": 2,
+     "shortcut": "$\\tfrac{1}{4} = \\tfrac{1}{2^2}$, two halvings: 2 bits.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "What if it gave the right answer probability 1?",
+      "answer": "0 bits. Perfect and certain."
+     },
+     "plan": {
+      "find": "The loss in bits.",
+      "known": [
+       "$p_{\\text{correct}} = \\tfrac{1}{4}$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-ce",
+        "use": true,
+        "why": "Minus log base 2 of the right answer's probability."
+       },
+       {
+        "eq": "eq-bits",
+        "use": true,
+        "why": "One quarter is two halvings."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "Squared error is for numeric predictions, not probabilities."
+       }
+      ],
+      "strategy": [
+       "Write one quarter as one half times one half.",
+       "Count the halvings."
+      ],
+      "numbers": [
+       {
+        "ask": "$\\tfrac{1}{2} \\times \\tfrac{1}{2}$",
+        "answer": 0.25,
+        "line": "$\\tfrac{1}{4} = \\left(\\tfrac{1}{2}\\right)^2$",
+        "move": "log2-bits",
+        "hint": "Half of a half.",
+        "setup": "$\\tfrac{1}{4}$",
+        "why": "Two halvings, so two bits."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l3-d2",
+     "type": "drill",
+     "prompt": "Model A gives the right answer probability $\\tfrac{1}{2}$. Model B gives it $\\tfrac{1}{8}$. How many more bits of loss does B pay?",
+     "answer": 2,
+     "shortcut": "A pays 1 bit, B pays 3 bits: B pays 2 more.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "Model C gives $\\tfrac{1}{16}$. How many bits?",
+      "answer": "4. Each halving adds one."
+     },
+     "plan": {
+      "find": "The difference in loss.",
+      "known": [
+       "A: $\\tfrac{1}{2}$",
+       "B: $\\tfrac{1}{8}$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-bits",
+        "use": true,
+        "why": "Count halvings for each."
+       },
+       {
+        "eq": "eq-ce",
+        "use": true,
+        "why": "The loss definition."
+       },
+       {
+        "eq": "eq-softmax",
+        "use": false,
+        "why": "The probabilities are given."
+       }
+      ],
+      "strategy": [
+       "A: 1 bit.",
+       "B: 3 bits.",
+       "Subtract."
+      ],
+      "numbers": [
+       {
+        "ask": "Bits for B: $-\\log_2 \\tfrac{1}{8}$.",
+        "answer": 3,
+        "line": "$-\\log_2 \\tfrac{1}{8} = 3$",
+        "move": "log2-bits",
+        "hint": "8 is 2 times 2 times 2.",
+        "setup": "$2^? = 8$",
+        "why": "Then subtract A's 1 bit."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l3-p1",
+     "type": "puzzle",
+     "kind": "target",
+     "prompt": "Drag the scores until the loss for the right answer, A, is under 0.2 bits.",
+     "hint": "Raise A well above B and C.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        0,
+        1,
+        1
+       ],
+       "labels": [
+        "A",
+        "B",
+        "C"
+       ],
+       "correct": 0
+      }
+     },
+     "goal": {
+      "key": "loss",
+      "target": 0.1,
+      "tol": 0.1,
+      "answerText": "A's probability above about 0.87, for example scores $(4, 1, 1)$"
+     },
+     "explanation": "Under 0.2 bits means $p > 2^{-0.2} \\approx 0.87$. Training does exactly this, nudging scores so the right answer's probability rises.",
+     "equations": [
+      "eq-ce",
+      "eq-softmax"
+     ]
+    },
+    {
+     "id": "m04-l3-d3",
+     "type": "drill",
+     "prompt": "Training lowers a model's average loss from 3 bits to 1 bit. Roughly what happened to the typical probability it gives the right answer?",
+     "choices": [
+      "It rose from about $\\tfrac{1}{8}$ to about $\\tfrac{1}{2}$",
+      "It fell from $\\tfrac{1}{2}$ to $\\tfrac{1}{8}$",
+      "It tripled exactly",
+      "Nothing; bits measure speed"
+     ],
+     "answer": 0,
+     "shortcut": "3 bits is one eighth, 1 bit is one half. Two fewer bits means four times the probability on the truth.",
+     "equations": [
+      "eq-ce",
+      "eq-bits"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Why a log and not a plain probability",
+      "body": [
+       "The chance of a whole sentence is the product of the chances of its words, and products of many small numbers become unmanageably tiny. Logs turn products into sums, so the loss of a sentence is the sum of its words' losses.",
+       "Logs also punish confident mistakes without limit: a model that gives the truth a one in a million chance pays about 20 bits, which forces it to keep some probability on everything plausible."
+      ]
+     },
+     {
+      "title": "Bits, nats and perplexity",
+      "body": [
+       "Code usually uses the natural log, giving nats instead of bits; one nat is about 1.44 bits. Language model papers often report perplexity, which is $2$ to the power of the loss in bits: a loss of 3 bits is a perplexity of 8, as if the model were choosing evenly among 8 words.",
+       "Claude Shannon's 1948 paper A Mathematical Theory of Communication introduced the bit as the unit of surprise; cross-entropy comes straight from it."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "Deep Learning (Goodfellow, Bengio and Courville)",
+      "where": "Chapter 3, Section 3.13: Information Theory",
+      "why": "Self-information, entropy and cross-entropy defined, with bits and nats.",
+      "url": "https://www.deeplearningbook.org/"
+     },
+     {
+      "source": "Andrej Karpathy, Neural Networks: Zero to Hero",
+      "where": "Lecture 2: building makemore (the negative log likelihood section)",
+      "why": "Computes the average negative log likelihood of a real dataset by hand and shows training lowering it.",
+      "url": "https://karpathy.ai/zero-to-hero.html"
+     }
+    ]
+   }
+  },
+  {
+   "id": "m04-l4",
+   "title": "Field case: search deviation reports by meaning",
+   "summary": "Embeddings, cosine search, a layer and softmax together on real quality records",
+   "minutes": 6,
+   "hook": {
+    "image": "Overnight, a bioreactor at a biologics plant logs a temperature excursion, and in the morning a quality reviewer has to decide whether this is new or a repeat of something seen before. The site has years of deviation reports, written by hundreds of people in their own words. Keyword search misses most of the matches, because nobody describes the same failure the same way.",
+    "wonder": "Two reports can share no important words and still describe the same root cause. How can software find them, and then suggest which team should investigate? Every piece needed is already in this phase.",
+    "relational": "The system only knows what past reports taught it. If a site never recorded a certain failure, the model has nothing to match it to, and a human investigation stays the rule."
+   },
+   "steps": [
+    {
+     "id": "m04-l4-i1",
+     "type": "intuition",
+     "title": "Find the closest past report",
+     "doing": "The yellow arrow is the new report's embedding. Drag it and watch which past report lights up as most similar.",
+     "sim": {
+      "type": "similarity-search",
+      "params": {
+       "items": [
+        {
+         "label": "cooling fault",
+         "v": [
+          4,
+          1
+         ]
+        },
+        {
+         "label": "pH drift",
+         "v": [
+          3,
+          3
+         ]
+        },
+        {
+         "label": "label mix-up",
+         "v": [
+          -1,
+          4
+         ]
+        },
+        {
+         "label": "missing signature",
+         "v": [
+          -3,
+          2
+         ]
+        }
+       ],
+       "query": [
+        4,
+        2
+       ],
+       "queryLabel": "new report",
+       "axisLabels": [
+        "equipment and process",
+        "documentation"
+       ],
+       "bounds": [
+        -4,
+        6,
+        -1,
+        5
+       ]
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "Reports about similar problems point in similar directions, whatever words they used. The closest past report by angle is the first place a reviewer should look."
+     },
+     "toy": "Each report becomes an embedding vector, $\\vec e$. Cosine similarity ranks past reports against the new one, and the top few go to the reviewer with their root causes and corrective actions.",
+     "what": "The full pipeline uses all four modules: an embedding $\\vec e$ (Module 1), cosine similarity to retrieve similar reports (Module 1), a layer $W\\vec e + \\vec b$ to score categories (Module 2), softmax to turn scores into probabilities (Module 4), trained by lowering cross-entropy with gradient descent (Modules 3 and 4).",
+     "measures": "Which past cases look most like the new one, and how likely each category or owning team is.",
+     "why": "Repeat deviations are a common source of audit findings. Finding them in seconds instead of hours shortens investigations and helps decide whether a corrective action failed.",
+     "everyday": "The same method routes customer support tickets, airline maintenance write-ups and insurance claims: embed the text, find similar past cases, classify, and send to the right team.",
+     "equation": "\\vec p = \\text{softmax}(W\\vec e + \\vec b)",
+     "equationNote": "Retrieval uses the embedding directly; classification adds one trained layer and a softmax on top.",
+     "names": [
+      {
+       "term": "deviation",
+       "plain": "a departure from an approved procedure or specification that must be documented and investigated"
+      },
+      {
+       "term": "retrieval",
+       "plain": "finding stored items most similar to a query"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "A new report is unlike anything on file: its cosine similarity to every past report is near 0. What should the system do?",
+       "answer": "Say so and return nothing confident. A forced match would send the reviewer down the wrong path; a genuinely new failure needs a fresh investigation."
+      },
+      {
+       "kind": "scaling",
+       "ask": "One reviewer writes a long report and another a short one about the same failure. Does length change the match?",
+       "answer": "No. Cosine similarity ignores vector length, so the two still land on the same past cases."
+      }
+     ]
+    },
+    {
+     "id": "m04-l4-i2",
+     "type": "intuition",
+     "title": "Route it to the right team",
+     "doing": "These are the classifier's scores for three categories. The reviewer confirmed the right category is process. Drag the scores and watch the probability and the loss for process.",
+     "sim": {
+      "type": "softmax-bars",
+      "params": {
+       "scores": [
+        1,
+        2,
+        0
+       ],
+       "labels": [
+        "equipment",
+        "process",
+        "documents"
+       ],
+       "correct": 1
+      },
+      "controls": [
+       {
+        "type": "button",
+        "action": "reset",
+        "label": "Reset"
+       }
+      ]
+     },
+     "geometry": {
+      "see": "The category with the highest score gets the most probability. Each confirmed investigation becomes one more training example that pushes the right category's score up."
+     },
+     "toy": "If the classifier's $e^{z}$ values are 1, 6 and 1, then process gets $\\tfrac{6}{8} = 0.75$ and the report goes to the process team with a 75 percent confidence flag.",
+     "what": "The classifier is one layer plus softmax on the embedding, $\\vec p = \\text{softmax}(W\\vec e + \\vec b)$. It is trained on past reports labeled with their confirmed category, by gradient descent on cross-entropy.",
+     "measures": "The probability of each category, which can set a confidence threshold for automatic routing.",
+     "why": "Low-confidence predictions can go to a human triage queue, while high-confidence ones are routed automatically. The threshold is a business choice about risk.",
+     "everyday": "Email clients sort messages into primary, promotions and spam the same way: embed, score, softmax, route.",
+     "equation": "L = -\\log_2 p_{\\text{process}}",
+     "equationNote": "Each confirmed report adds one term like this to the training loss.",
+     "names": [
+      {
+       "term": "classifier",
+       "plain": "a model that picks a category, here a layer plus softmax"
+      },
+      {
+       "term": "confidence threshold",
+       "plain": "the probability above which the system acts without a human"
+      }
+     ],
+     "sanity": [
+      {
+       "kind": "limit",
+       "ask": "Every category gets probability one third. What does that tell the reviewer?",
+       "answer": "The classifier has no idea. The report should go to a human triage queue."
+      },
+      {
+       "kind": "scaling",
+       "ask": "Doubling the training reports for one category doubles that category's examples. Does it change the math of the model?",
+       "answer": "No, the model is the same; only the trained weights change. More examples usually make its scores for that category more reliable."
+      }
+     ]
+    },
+    {
+     "id": "m04-l4-d1",
+     "type": "drill",
+     "prompt": "A new report's embedding is $(3, 4)$. A past report is $(0, 5)$. What is their cosine similarity?",
+     "answer": 0.8,
+     "shortcut": "$\\dfrac{0 + 20}{5 \\times 5} = \\dfrac{20}{25} = 0.8$.",
+     "sanity": {
+      "kind": "scaling",
+      "ask": "A longer write-up of the same new report has embedding $(6, 8)$. What is its similarity to $(0, 5)$?",
+      "answer": "Still 0.8. Length cancels."
+     },
+     "plan": {
+      "find": "The cosine similarity of the two reports.",
+      "known": [
+       "New $(3, 4)$",
+       "Past $(0, 5)$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-cosine",
+        "use": true,
+        "why": "Retrieval ranks by cosine similarity."
+       },
+       {
+        "eq": "eq-dot",
+        "use": true,
+        "why": "Top of the fraction."
+       },
+       {
+        "eq": "eq-softmax",
+        "use": false,
+        "why": "That is for classification, not retrieval."
+       }
+      ],
+      "strategy": [
+       "Dot product.",
+       "Product of lengths.",
+       "Divide."
+      ],
+      "numbers": [
+       {
+        "ask": "Dot product: $3 \\times 0 + 4 \\times 5$.",
+        "answer": 20,
+        "line": "$\\vec a \\cdot \\vec b = 20$",
+        "move": "dot-product",
+        "hint": "The first pair is zero.",
+        "setup": "$0 + 20$",
+        "why": "Both lengths are 5, so divide by 25."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l4-d2",
+     "type": "drill",
+     "prompt": "The classifier's $e^{z}$ values for equipment, process and documents are 1, 6 and 1. What probability does it give process?",
+     "answer": 0.75,
+     "shortcut": "$\\tfrac{6}{1 + 6 + 1} = \\tfrac{6}{8} = 0.75$.",
+     "sanity": {
+      "kind": "limit",
+      "ask": "If all three values were equal, what would process get?",
+      "answer": "One third: the classifier cannot tell the categories apart."
+     },
+     "plan": {
+      "find": "The probability of process.",
+      "known": [
+       "$e^{z}$ values 1, 6, 1"
+      ],
+      "pick": [
+       {
+        "eq": "eq-pipeline",
+        "use": true,
+        "why": "The classifier ends in a softmax."
+       },
+       {
+        "eq": "eq-softmax",
+        "use": true,
+        "why": "Value over total."
+       },
+       {
+        "eq": "eq-cosine",
+        "use": false,
+        "why": "That ranks past reports, not categories."
+       }
+      ],
+      "strategy": [
+       "Total 8.",
+       "Process gets 6 of 8."
+      ],
+      "numbers": [
+       {
+        "ask": "Total: 1 + 6 + 1.",
+        "answer": 8,
+        "line": "$\\sum_j e^{z_j} = 8$",
+        "move": "fractions",
+        "hint": "Add the three.",
+        "setup": "$1 + 6 + 1$",
+        "why": "Process's share is 6 out of that."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l4-d3",
+     "type": "drill",
+     "prompt": "The reviewer confirms the report was a process issue. The classifier had given process probability $\\tfrac{1}{4}$. What is the cross-entropy loss for this example, in bits?",
+     "answer": 2,
+     "shortcut": "One quarter is two halvings: 2 bits. Training will push this example's loss down.",
+     "plan": {
+      "find": "The loss for this example.",
+      "known": [
+       "$p_{\\text{process}} = \\tfrac{1}{4}$"
+      ],
+      "pick": [
+       {
+        "eq": "eq-ce",
+        "use": true,
+        "why": "Minus log base 2 of the right category's probability."
+       },
+       {
+        "eq": "eq-bits",
+        "use": true,
+        "why": "Count halvings."
+       },
+       {
+        "eq": "eq-mse",
+        "use": false,
+        "why": "Categories use cross-entropy, not squared error."
+       }
+      ],
+      "strategy": [
+       "One quarter is one half squared.",
+       "Two halvings, two bits."
+      ],
+      "numbers": [
+       {
+        "ask": "How many times do you halve 1 to reach $\\tfrac{1}{4}$?",
+        "answer": 2,
+        "line": "$\\tfrac{1}{4} = \\tfrac{1}{2^2}$",
+        "move": "log2-bits",
+        "hint": "1, one half, one quarter.",
+        "setup": "$2^? = 4$",
+        "why": "Each halving is one bit."
+       }
+      ]
+     }
+    },
+    {
+     "id": "m04-l4-p1",
+     "type": "puzzle",
+     "kind": "concept",
+     "prompt": "Under GMP, who decides the root cause and closes the deviation when this system is in use?",
+     "choices": [
+      "Qualified quality staff; the system only suggests similar cases and a likely category",
+      "The model, once its confidence is above 90 percent",
+      "The vendor of the embedding model",
+      "Nobody; the match closes it automatically"
+     ],
+     "answer": 0,
+     "explanation": "US regulations (21 CFR 211.192) require a thorough investigation of unexplained discrepancies, and the quality unit stays responsible. The model speeds up the search; it does not replace the investigation or the sign-off.",
+     "equations": [
+      "eq-pipeline"
+     ]
+    },
+    {
+     "id": "m04-l4-d4",
+     "type": "drill",
+     "prompt": "An airline wants the same system for pilot maintenance write-ups. What has to change?",
+     "choices": [
+      "The training data and the category list; the math stays the same",
+      "Everything, since aviation needs different math",
+      "Only the temperature",
+      "Nothing at all, the biotech model works as is"
+     ],
+     "answer": 0,
+     "shortcut": "Embed, retrieve, score, softmax and cross-entropy are industry neutral. What changes is what the vectors were trained on and which categories exist.",
+     "equations": [
+      "eq-pipeline",
+      "eq-cosine"
+     ]
+    }
+   ],
+   "deepDive": {
+    "sections": [
+     {
+      "title": "Where this fits in a quality system",
+      "body": [
+       "Deviation management sits inside the pharmaceutical quality system, alongside corrective and preventive action (CAPA). ICH Q10 describes CAPA as a core element and expects trends across deviations to be reviewed. Similarity search makes that trend review practical across thousands of free-text records.",
+       "A first deployment usually starts as decision support: the system suggests similar past reports and a likely category, and reviewers record whether the suggestion was useful. Those records become the evidence for validating the tool and the training data for improving it."
+      ]
+     },
+     {
+      "title": "What it takes to build",
+      "body": [
+       "You need the past reports as text, their confirmed categories, an embedding model, and a simple classifier on top. The data work (cleaning, removing personal information, agreeing on categories) usually takes longer than the modeling.",
+       "The same plan works across modalities and stages: small molecule batch records, cell therapy chain of identity events, clinical trial protocol deviations, or commercial complaint handling. Phase 5 builds the full retrieval system; Phase 6 builds the business case."
+      ]
+     }
+    ],
+    "reading": [
+     {
+      "source": "US Code of Federal Regulations",
+      "where": "21 CFR 211.192: Production record review",
+      "why": "The requirement to investigate unexplained discrepancies, which any AI support tool has to fit into.",
+      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-C/part-211/subpart-J/section-211.192"
+     },
+     {
+      "source": "ICH Q10 Pharmaceutical Quality System",
+      "where": "Section 3.2.2: Corrective Action and Preventive Action (CAPA) System",
+      "why": "How investigations and trend analysis fit into the quality system.",
+      "url": "https://www.ich.org/page/quality-guidelines"
+     },
+     {
+      "source": "DeepLearning.AI, AI for Everyone (Andrew Ng)",
+      "where": "Week 2: Building AI Projects",
+      "why": "The workflow of a machine learning project and how to pick a first project, from a business view.",
+      "url": "https://www.deeplearning.ai/courses/ai-for-everyone/"
+     }
+    ]
+   }
+  }
+ ],
+ "exam": {
+  "passMark": 0.8,
+  "minutes": 14,
+  "questions": [
+   {
+    "id": "m04-x1",
+    "type": "drill",
+    "prompt": "Four options have $e^{z}$ values 1, 2, 2 and 3. What is the probability of the last one?",
+    "answer": 0.375,
+    "shortcut": "$\\tfrac{3}{8}$.",
+    "plan": {
+     "find": "The last probability.",
+     "known": [
+      "$e^{z}$: 1, 2, 2, 3"
+     ],
+     "pick": [
+      {
+       "eq": "eq-softmax",
+       "use": true,
+       "why": "Value over total."
+      },
+      {
+       "eq": "eq-temperature",
+       "use": false,
+       "why": "Plain softmax."
+      },
+      {
+       "eq": "eq-ce",
+       "use": false,
+       "why": "No loss asked."
+      }
+     ],
+     "strategy": [
+      "Total 8.",
+      "3 over 8."
+     ]
+    }
+   },
+   {
+    "id": "m04-x2",
+    "type": "drill",
+    "prompt": "Scores $(5, 3, 3)$ give the first option probability $p$. What is the first option's probability for scores $(2, 0, 0)$, as a multiple of $p$?",
+    "answer": 1,
+    "shortcut": "The second set is the first minus 3 everywhere, so the probabilities are identical: 1 times p.",
+    "plan": {
+     "find": "How the probability changes.",
+     "known": [
+      "Scores (5, 3, 3) and (2, 0, 0)"
+     ],
+     "pick": [
+      {
+       "eq": "eq-shift",
+       "use": true,
+       "why": "The scores differ by a constant shift."
+      },
+      {
+       "eq": "eq-softmax",
+       "use": "alt",
+       "why": "Compute both directly and compare."
+      },
+      {
+       "eq": "eq-temperature",
+       "use": false,
+       "why": "No temperature change."
+      }
+     ],
+     "strategy": [
+      "Notice the shift of 3.",
+      "Shifts cancel."
+     ],
+     "derive": {
+      "prompt": "Why does adding $c$ to every score leave softmax unchanged?",
+      "choices": [
+       "$e^{z + c} = e^c e^{z}$, and $e^c$ cancels top and bottom",
+       "Because $c$ is small",
+       "Because $e^c = c$"
+      ],
+      "answer": 0,
+      "steps": [
+       "\\frac{e^{z_1 + c}}{\\sum e^{z_j + c}} = \\frac{e^c e^{z_1}}{e^c \\sum e^{z_j}} = \\frac{e^{z_1}}{\\sum e^{z_j}}"
+      ],
+      "result": "\\text{softmax}(\\vec z + c) = \\text{softmax}(\\vec z)",
+      "explanation": "Exponent rule, factor out, cancel."
+     }
+    }
+   },
+   {
+    "id": "m04-x3",
+    "type": "drill",
+    "prompt": "A model gives the right answer probability $\\tfrac{1}{8}$. What is the loss in bits?",
+    "answer": 3,
+    "shortcut": "Three halvings.",
+    "sanity": {
+     "kind": "scaling",
+     "ask": "What if it gave $\\tfrac{1}{16}$?",
+     "answer": "4 bits: one more halving, one more bit."
+    },
+    "plan": {
+     "find": "Loss in bits.",
+     "known": [
+      "$p = \\tfrac{1}{8}$"
+     ],
+     "pick": [
+      {
+       "eq": "eq-ce",
+       "use": true,
+       "why": "Definition."
+      },
+      {
+       "eq": "eq-bits",
+       "use": true,
+       "why": "Count halvings."
+      },
+      {
+       "eq": "eq-mse",
+       "use": false,
+       "why": "Not squared error."
+      }
+     ],
+     "strategy": [
+      "$8 = 2^3$.",
+      "3 bits."
+     ],
+     "derive": {
+      "prompt": "Show that $-\\log_2 \\tfrac{1}{2^k} = k$.",
+      "choices": [
+       "$-\\log_2 2^{-k} = -(-k) = k$",
+       "$-\\log_2 \\tfrac{1}{2^k} = \\tfrac{1}{k}$",
+       "$-\\log_2 \\tfrac{1}{2^k} = 2k$"
+      ],
+      "answer": 0,
+      "steps": [
+       "\\tfrac{1}{2^k} = 2^{-k}",
+       "-\\log_2 2^{-k} = -(-k) = k"
+      ],
+      "result": "-\\log_2 \\tfrac{1}{2^k} = k",
+      "explanation": "Rewrite the fraction as a negative power, then log base 2 undoes the power."
+     }
+    }
+   },
+   {
+    "id": "m04-x4",
+    "type": "puzzle",
+    "kind": "limiting-case",
+    "limit": "T \\to \\infty",
+    "prompt": "Temperature is turned very high. What happens to a model's choices?",
+    "choices": [
+     "They approach equal probability, nearly random",
+     "They lock onto the top choice",
+     "They stop summing to 1",
+     "Nothing changes"
+    ],
+    "answer": 0,
+    "explanation": "Dividing every score by a huge T makes all of them nearly 0, so the exponentials are nearly equal.",
+    "equations": [
+     "eq-temperature"
+    ]
+   },
+   {
+    "id": "m04-x5",
+    "type": "drill",
+    "prompt": "A deviation classifier's $e^{z}$ values for three categories are 2, 1 and 1. A reviewer confirms the first category. What is the loss in bits?",
+    "answer": 1,
+    "shortcut": "$p = \\tfrac{2}{4} = \\tfrac{1}{2}$, which is 1 bit.",
+    "plan": {
+     "find": "The loss for this confirmed example.",
+     "known": [
+      "$e^{z}$: 2, 1, 1",
+      "Right category: the first"
+     ],
+     "pick": [
+      {
+       "eq": "eq-softmax",
+       "use": true,
+       "why": "Gives the probability."
+      },
+      {
+       "eq": "eq-ce",
+       "use": true,
+       "why": "Turns it into bits."
+      },
+      {
+       "eq": "eq-cosine",
+       "use": false,
+       "why": "That is for retrieval."
+      }
+     ],
+     "strategy": [
+      "Probability one half.",
+      "One bit."
+     ]
+    }
+   },
+   {
+    "id": "m04-x6",
+    "type": "puzzle",
+    "kind": "scaling",
+    "prompt": "Every score is multiplied by 3 before softmax. What happens to the probabilities?",
+    "choices": [
+     "They get more lopsided toward the top choice, like a lower temperature",
+     "Nothing changes",
+     "They get more even",
+     "They triple"
+    ],
+    "answer": 0,
+    "explanation": "Multiplying scores by 3 is temperature $\\tfrac{1}{3}$: gaps triple, so the favorite gains. Adding a constant does nothing; multiplying does a lot.",
+    "equations": [
+     "eq-temperature",
+     "eq-shift"
+    ]
+   },
+   {
+    "id": "m04-x7",
+    "type": "drill",
+    "prompt": "In the deviation search system, why rank past reports by cosine similarity instead of keyword matches?",
+    "choices": [
+     "Reports describing the same failure in different words still point the same way",
+     "Cosine similarity is required by regulation",
+     "Keywords cannot be stored",
+     "Cosine similarity reads the report's signature"
+    ],
+    "answer": 0,
+    "shortcut": "Embeddings capture meaning, so different wording for the same failure lands in a similar direction.",
+    "equations": [
+     "eq-cosine",
+     "eq-pipeline"
+    ]
+   }
+  ]
+ }
+}
