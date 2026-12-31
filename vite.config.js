@@ -10,7 +10,9 @@ import subject from './src/subject/config.js'
 //   GitHub Pages project site        -> '/<repo-name>/' (set automatically by .github/workflows/deploy.yml)
 const base = process.env.BASE_PATH || '/'
 
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
+const pkg = readJson('./package.json') // the app's own version
+const engine = readJson('./engine.json') // the engine version it runs (CHANGELOG.md)
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const now = new Date()
 const buildDate = `${String(now.getDate()).padStart(2, '0')}${MONTHS[now.getMonth()]}${now.getFullYear()}`
@@ -34,6 +36,7 @@ export default defineConfig({
   base,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
+    __ENGINE_VERSION__: JSON.stringify(engine.version),
     __BUILD_DATE__: JSON.stringify(buildDate),
   },
   build: {
@@ -55,8 +58,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // New versions install in the background and take over on the next launch.
-      // Lesson progress lives in IndexedDB, so an update never loses your place.
+      // New versions install in the background. The page reloads into them on the Home tab or on
+      // the next launch, never during a lesson, review or exam (src/utils/pwa.js, src/App.jsx).
       registerType: 'autoUpdate',
       // We register the service worker ourselves in src/utils/pwa.js so the UI can show its status.
       injectRegister: false,

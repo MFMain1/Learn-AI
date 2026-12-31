@@ -19,14 +19,17 @@ npm run build      # content check, then production build into dist/ (includes t
 npm run preview    # serve dist/ locally to test the real offline build
 npm run lint       # static checks
 npm run icons      # remake the PNG icons in public/ from public/favicon.svg (needs Playwright)
+npm run engine:preview ../App-Folder  # what copying the engine into an app would change
+npm run engine:apply ../App-Folder    # copy the engine into an app
 ```
 
 ## Engine and subject
 
-Everything about one subject lives in `src/subject/` and the icons in `public/`. Everything else is the engine, which never names a subject. Keep it that way: an engine improvement made in one subject app can then be copied into the others (and into this template) file for file.
+Everything about one subject lives in `src/subject/` and the icons in `public/`. Everything else is the engine, which never names a subject. Keep it that way: every app can then take a new engine version without its lessons, look or saved progress changing.
 
 ```
 src/subject/                   THE SUBJECT (change these for a new app)
+  BRIEF.md                     goal, teaching voices, decisions and curriculum status, for whoever works on it next
   config.js                    name, storage id, colors, words on screen, teaching style names, content rules
   theme.css                    accent color (buttons, progress bars, active tab)
   icons.js                     the icons that stand for the subject inside the app
@@ -50,6 +53,8 @@ src/                           THE ENGINE (same in every subject app)
 scripts/
   check-content.mjs            schema and teaching-style check, runs before every build
   make-icons.mjs               renders the install icons from public/favicon.svg
+  copy-engine.mjs              copies the engine into a subject app (see "Copying the engine into an app")
+engine.json, CHANGELOG.md      the engine version and what each version changed
 ```
 
 ### What the config controls
@@ -57,7 +62,7 @@ scripts/
 `src/subject/config.js` is plain data with comments on every field:
 
 - Identity: `id` (the storage key, unique per app because all apps on one GitHub Pages site share storage space), `name`, `shortName` (under the Home Screen icon), `description`, `tagline`.
-- Look: `theme.background` and `theme.phaseColors`. The accent color is in `src/subject/theme.css`, which lists ready-made palettes.
+- Look: `theme.background` and `theme.phaseColors`. The accent color is in `src/subject/theme.css`, which lists ready-made palettes. Optional `theme.simColors` and `theme.diagramColors` restyle the simulation canvas and the reference sheet diagrams; leave them out to keep the default colors.
 - Words on screen: `labels.reference` (what the reference sheet is called: Equations, Key ideas, Rules, Glossary), `labels.skills` (the Math moves tab, or `enabled: false` to hide it), `labels.module` (the field names on the Path tab).
 - Teaching styles: `teaching.hook`, `teaching.picture`, `teaching.explain`, `teaching.sanity` hold the names and section titles of the four card types. The default follows the physics app (Carlo Rovelli hook, Newton Principia picture, Feynman plain words, Feynman sanity checks).
 - Content rules: `rules` sets what `npm run check` enforces: derivation minimums by phase, exam sizes, entries per lesson, required sanity checks, the opening story length, deep dive size, and banned words.
@@ -80,11 +85,17 @@ Graded questions with a `plan` play in up to four stages:
 3. Work the numbers (with `plan.numbers`, lessons only): the arithmetic in small keypad steps.
 4. The answer.
 
+Number answers use the app's own keypad, pinned at the bottom with its Check key, so typing never needs a scroll (`src/components/ui/Keypad.jsx`; a card that shows it sets `keypad` on `StepFrame`).
+
 From stage 2 on, a "Your work" panel stays pinned at the top: the problem, what you want and know, the entries, the derivation and every number found. A question counts as right on the first try only when the answer and every move and number step were right on the first try; otherwise it comes back at the end of the lesson. Choices show in a shuffled order fixed per question and day.
 
 The reference tab (and the header button inside any lesson or exam) opens the reference sheet: each entry is a formula or idea, a one-line meaning and a diagram. An entry joins the sheet when its lesson is finished. Every lesson also has a deep dive: offline sections plus specific chapters to read.
 
 Exams: every module ends with a module exam (opens when its lessons are done) and every phase with a phase exam (opens when its modules and their exams are done). No feedback until the end, each part scored, pass at the pass mark, best score kept, resumable.
+
+Spaced review: every graded lesson question gets an SM-2 card, and the daily review asks up to 15 cards that are due. A right answer moves a card once a day, so repeating a lesson the same day leaves the schedule alone; a miss always brings the card back tomorrow. Cards of questions that are no longer in the app are kept in the save and skipped.
+
+Unfinished work: there is one resume point, for a lesson, a review or an exam. It is saved after every answer, pick, move and hint, so closing the app inside a multi-step question keeps the place (`src/utils/draft.js`). Starting something else while it holds progress asks first. A new version of the app installs in the background and reloads only on Home, never in the middle of a lesson, review or exam.
 
 ## Adding a module
 
@@ -109,7 +120,7 @@ Exams: every module ends with a module exam (opens when its lessons are done) an
 
 ## Adding a question type
 
-Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, put events in order, match pairs) without touching the lesson engine. A type is three pieces:
+Question formats are plug-ins, so a subject can add its own (flashcards, short written answers, put events in order, match pairs) without touching the lesson engine. They are part of the engine, so add one in the template and copy it into the app; apps that do not use it are not affected. A type is three pieces:
 
 1. A rules file, `src/questions/<type>.js`, plain JavaScript (the content check loads it in Node):
 
@@ -148,6 +159,21 @@ The content check refuses to build a copy whose `id` is still `learning-app-temp
 
 All progress lives in IndexedDB on the device, in a database named after the config `id`. Export Save (.json) on the Progress tab writes a backup file (on iPhone it opens the Share sheet, choose Save to Files). Import Save (.json) restores it. Safari and the Home Screen app keep separate storage, so export from one and import into the other if you switch.
 
-## Keeping subject apps in step
+## Engine versions
 
-Each subject app is its own copy, so an engine fix does not spread by itself. When one app gets an engine improvement, copy the changed engine files (anything outside `src/subject/` and `public/`) into this template and into the other apps, then run `npm run check` and `npm run build` in each.
+The engine version is in `engine.json` and at the bottom of the Progress tab. `CHANGELOG.md` says what each version changed for the learner. Each app also has a version of its own in `package.json`, which the engine never changes.
+
+Every engine change starts here, in the template: raise the version in `engine.json`, add a changelog entry with the same number and date (the content check compares the two), and merge it.
+
+## Copying the engine into an app
+
+Each subject app is its own copy, so an engine change does not spread by itself. With this repository and the app's repository side by side in one folder, and everything committed in both:
+
+```bash
+npm run engine:preview ../Learn-AI   # lists every file that would change, changes nothing
+npm run engine:apply ../Learn-AI     # shows the same list, then copies
+```
+
+Then run `npm ci`, `npm run check` and `npm run build` in the app, and open a pull request there.
+
+The copy never touches `src/subject/` or `public/`, and it keeps the app's own name, description and version in `package.json`. Files that only the app has are kept and listed. If someone edited an engine file inside the app, it stops and names the file, because copying would lose that edit: bring it into the template first.
